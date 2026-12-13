@@ -1,0 +1,119 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+
+<!-- prettier-ignore -->
+{%block pageTitle%}URL Trimmer{%endblock pageTitle%}
+
+<!-- prettier-ignore -->
+{% block pageContent %}
+<div class="rb-page-content rb-page-center">
+    <div class="w-full rb-page-center py-8 px-4 h-full">
+        <div class="rb-page-max-w">
+            <div
+                class="text-center rb-font-boo text-[24px] md:text-[50px] tracking-[2px]"
+            >
+                Every long link,
+            </div>
+            <div
+                class="text-center rb-font-boo text-[24px] md:text-[50px] tracking-[2px]"
+            >
+                trimmed to perfection.
+            </div>
+            <div class="rb-text-info text-center text-[12px] md:text-[16px]">
+                Create clean, memorable short URLs with custom slugs, instant QR
+                codes, and real-time click analytics—without clutter or tracking
+                bloat.
+            </div>
+            <div
+                class="mt-[30px] w-full rb-bg-glass rb-border py-[10px] px-[25px] rounded-xl w-[80%] flex flex-col md:flex-row justify-between items-center gap-4"
+            >
+                <div
+                    class="w-full md:flex-1 text-[10px] md:text-[12px] flex items-center"
+                >
+                    <div class="bg-[#0b0d14] rb-border p-[10px] rounded-l-md">
+                        <i class="fa-solid fa-link"></i>
+                    </div>
+                    <input
+                        class="bg-[#0b0d14] rb-border p-[10px] w-full rounded-r-md"
+                        id="rb-trim-url-input"
+                        type="text"
+                        required
+                        placeholder="enter URL. eg. https://www.google.com"
+                    />
+                </div>
+                <div
+                    class="rb-button-container"
+                    style="
+                        --btn-font-size: 12px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #f43f5e;
+                        --btn-text-color: #cbd5e1;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #f43f5e;
+                        --btn-hover-text-color: #cbd5e1;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #f43f5e;
+                        --btn-active-text-color: #cbd5e1;
+                    "
+                    onclick="handleTrimUrlSubmit()"
+                >
+                    <i class="fa-solid fa-scissors"></i>
+                    Trim URL
+                </div>
+            </div>
+            <div
+                class="mt-[30px] w-full rb-bg-glass rb-border py-[10px] px-[25px] rounded-xl w-[80%] flex flex-col md:flex-row justify-between items-center gap-4"
+            >
+                <div class="flex-1 flex items-center text-[12px]">
+                    <div>Trimmed URL:</div>
+                    <div id="rb-trim-url-output"></div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div
+                        class="rb-button-container flex"
+                        style="
+                            --btn-font-size: 12px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px 12px;
+                            --btn-bg-color: #f43f5e;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid transparent;
+                            --btn-hover-bg-color: #f43f5e;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1;
+                            --btn-active-bg-color: #f43f5e;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="handleUserRegistration()"
+                    >
+                        <i class="fa-solid fa-copy"></i>
+                        Copy
+                    </div>
+                    <div
+                        class="rb-button-container flex"
+                        style="
+                            --btn-font-size: 12px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px 12px;
+                            --btn-bg-color: #f43f5e;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid transparent;
+                            --btn-hover-bg-color: #f43f5e;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1;
+                            --btn-active-bg-color: #f43f5e;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="handleUserRegistration()"
+                    >
+                        <i class="fa-solid fa-qrcode"></i>
+                        QR
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- prettier-ignore -->
+{% endblock pageContent %}
