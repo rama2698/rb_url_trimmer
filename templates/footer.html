@@ -1,0 +1,57 @@
+{% load static %}
+<div class="w-full rb-page-center rb-bg-glass rb-border-t z-50">
+    <div class="rb-page-max-w">
+        <div
+            class="w-full flex justify-between items-center py-[20px] flex-col-reverse md:flex-row"
+        >
+            <div
+                class="rb-font-boo tracking-[2px] rb-brand-text text-[20px] md:text-[35px]"
+            >
+                URL Trimmer
+            </div>
+            <div class="flex items-center">
+                <div
+                    class="rb-button-container"
+                    style="
+                        --btn-font-size: 12px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: transparent;
+                        --btn-text-color: #cbd5e1;
+                        --btn-hover-border: 1px solid rgba(245, 158, 11, 0.25);
+                        --btn-hover-bg-color: transparent;
+                        --btn-hover-text-color: #cbd5e1;
+                        --btn-hover-scale: 1.1;
+                        --btn-active-bg-color: transparent;
+                        --btn-active-text-color: #cbd5e1;
+                    "
+                    onclick="redirectPage('/privacy')"
+                >
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Privacy
+                </div>
+                <div class="text-[#f1424b] text-[16px]">•</div>
+                <div
+                    class="rb-button-container"
+                    style="
+                        --btn-font-size: 12px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: transparent;
+                        --btn-text-color: #cbd5e1;
+                        --btn-hover-border: 1px solid rgba(245, 158, 11, 0.25);
+                        --btn-hover-bg-color: transparent;
+                        --btn-hover-text-color: #cbd5e1;
+                        --btn-hover-scale: 1.1;
+                        --btn-active-bg-color: transparent;
+                        --btn-active-text-color: #cbd5e1;
+                    "
+                    onclick="redirectPage('/terms')"
+                >
+                    <i class="fa-solid fa-file-contract"></i>
+                    Terms
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
