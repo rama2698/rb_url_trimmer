@@ -1,0 +1,48 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+
+<!-- prettier-ignore -->
+{% block pageTitle %}404 - Page Not Found · URL Trimmer{% endblock pageTitle %}
+
+<!-- prettier-ignore -->
+{% block pageContent %}
+<div class="w-full rb-page-center py-16 px-4">
+    <div class="rb-page-max-w flex justify-center">
+        <div
+            class="rb-bg-glass rb-border rounded-xl p-[20px] flex items-center gap-[20px] w-fit"
+        >
+            <i class="fa-solid fa-triangle-exclamation text-[40px]"></i>
+            <div>
+                <div class="text-4xl font-bold">
+                    <span class="text-rose-500">404</span>
+                    <span class="text-white">- Page not found!</span>
+                </div>
+                <div class="text-sm text-gray-400 mt-[5px]">
+                    The page or short link you requested doesn't exist.
+                </div>
+                <div
+                    class="rb-button-container mt-[25px]"
+                    style="
+                        --btn-font-size: 14;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #f43f5e;
+                        --btn-text-color: #cbd5e1;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #f43f5e;
+                        --btn-hover-text-color: #cbd5e1;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #f43f5e;
+                        --btn-active-text-color: #cbd5e1;
+                    "
+                    onclick="redirectPage('/')"
+                >
+                    <i class="fa-solid fa-house-chimney"></i>
+                    Back to Home
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- prettier-ignore -->
+{% endblock pageContent %}
