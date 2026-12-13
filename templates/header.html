@@ -1,0 +1,148 @@
+{% load static %}
+<div class="w-full rb-page-center rb-bg-glass rb-border-b fixed z-50">
+    <div class="rb-page-max-w">
+        <div class="w-full flex justify-between items-center py-[10px]">
+            <div
+                class="flex gap-[10px] items-center py-[10px] cursor-pointer"
+                onclick="redirectPage('/')"
+            >
+                <img
+                    src="{% static 'images/logo.png' %}"
+                    class="w-[20px] h-[20px] md:w-[35px] md:h-[35px]"
+                />
+                <div
+                    class="rb-font-boo tracking-[2px] rb-brand-text text-[20px] md:text-[35px]"
+                >
+                    URL Trimmer
+                </div>
+            </div>
+            <div class="flex gap-[10px] items-center">
+                <div class="flex justify-center items-center gap-[15px]">
+                    <div
+                        class="rb-button-container md:flex hidden"
+                        style="
+                            --btn-font-size: 12px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px 12px;
+                            --btn-bg-color: transparent;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: transparent;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: transparent;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="redirectPage('/trim-url')"
+                    >
+                        <i class="fa-solid fa-scissors"></i>
+                        Trimmer
+                    </div>
+                </div>
+                <!-- prettier-ignore -->
+                {% if request.user.is_authenticated %}
+                <div class="">
+                    <div
+                        id="rb-header-profile"
+                        class="relative inline-flex items-center gap-2"
+                    >
+                        <button
+                            id="rb-header-profile-btn"
+                            type="button"
+                            aria-expanded="false"
+                            aria-controls="rb-header-profile-options"
+                            class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-gray-200 hover:bg-gray-800/70 transition cursor-pointer"
+                        >
+                            <i
+                                class="fa-solid fa-circle-user text-lg text-rose-400"
+                            ></i>
+                            <span class="hidden md:block"
+                                >{{ request.user.username }}</span
+                            >
+                            <i
+                                class="fa-solid fa-chevron-down text-xs text-gray-400"
+                            ></i>
+                        </button>
+
+                        <div
+                            id="rb-header-profile-options"
+                            class="hidden absolute right-0 top-full pt-1.5 w-44 z-50"
+                        >
+                            <div
+                                class="rounded-xl bg-[#121521] border border-gray-800 shadow-xl py-1.5 text-sm"
+                            >
+                                <a
+                                    href="/dashboard/{{request.user}}"
+                                    class="flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                >
+                                    <i
+                                        class="fa-regular fa-user text-xs text-gray-400"
+                                    ></i>
+                                    <span>Profile</span>
+                                </a>
+                                <a
+                                    href="/trim-url"
+                                    class="flex md:hidden items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                >
+                                    <i
+                                        class="fa-solid fa-scissors text-xs text-gray-400"
+                                    ></i>
+                                    <span>Trimmer</span>
+                                </a>
+                                <a
+                                    href="/dashboard/{{request.user}}/my-links"
+                                    class="flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                >
+                                    <i
+                                        class="fa-solid fa-link text-xs text-gray-400"
+                                    ></i>
+                                    <span>My Links</span>
+                                </a>
+
+                                <button
+                                    id="rb-logout-option"
+                                    type="button"
+                                    class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-rose-400 hover:bg-gray-800/80 hover:text-rose-300 transition cursor-pointer"
+                                    onclick="handleUserLogout()"
+                                >
+                                    <i
+                                        class="fa-solid fa-right-from-bracket text-xs"
+                                    ></i>
+                                    <span>Logout</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- prettier-ignore -->
+                {% else %}
+                <div>
+                    <div
+                        class="rb-button-container"
+                        style="
+                            --btn-font-size: 12px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px 12px;
+                            --btn-bg-color: transparent;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: transparent;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: transparent;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="redirectPage('/login')"
+                    >
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        Login
+                    </div>
+                </div>
+                <!-- prettier-ignore -->
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
