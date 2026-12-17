@@ -1,0 +1,63 @@
+<div class="">
+    <h1 id="form-title" class="text-2xl font-bold text-white mb-1">
+        Welcome back!
+    </h1>
+    <p id="form-subtitle" class="text-xs text-gray-400 mb-6">
+        Sign in to manage your custom links and analytics.
+    </p>
+    <form method="POST" onsubmit="return handleUserLogin(event, this);">
+        {% csrf_token %}
+        <div class="rb-input-container">
+            <label class="rb-input-label"
+                >Username <small class="rb-form-required">*</small></label
+            >
+            <input
+                name="username"
+                class="rb-input-field"
+                id="rb-login-username"
+                type="text"
+                required
+                minlength="8"
+                maxlength="10"
+                placeholder="enter your username."
+            />
+        </div>
+        <div class="rb-input-container">
+            <label class="rb-input-label"
+                >Password <small class="rb-form-required">*</small></label
+            >
+            <input
+                name="password"
+                class="rb-input-field"
+                id="rb-login-password"
+                type="password"
+                required
+                minlength="8"
+                maxlength="20"
+                placeholder="enter your pasword."
+            />
+        </div>
+        <div class="flex justify-center">
+            <button
+                class="rb-button-container"
+                style="
+                    --btn-font-size: 14;
+                    --btn-border-radius: 6px;
+                    --btn-padding: 5px 12px;
+                    --btn-bg-color: #f43f5e;
+                    --btn-text-color: #cbd5e1;
+                    --btn-hover-border: 1px solid transparent;
+                    --btn-hover-bg-color: #f43f5e;
+                    --btn-hover-text-color: #cbd5e1;
+                    --btn-hover-scale: 1;
+                    --btn-active-bg-color: #f43f5e;
+                    --btn-active-text-color: #cbd5e1;
+                "
+                type="submit"
+            >
+                <i class="fa-solid fa-right-to-bracket"></i>
+                Login
+            </button>
+        </div>
+    </form>
+</div>
