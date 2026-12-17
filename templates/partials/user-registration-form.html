@@ -1,7 +1,8 @@
 <div class="">
     <form method="POST" onsubmit="return handleUserRegistration(event, this);">
+        <!-- prettier-ignore -->
         {% csrf_token %}
-        <div class="grid grid-cols-2 gap-[20px]">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-[20px]">
             <div class="rb-input-container">
                 <label class="rb-input-label"
                     >First Name <small class="rb-form-required">*</small></label
