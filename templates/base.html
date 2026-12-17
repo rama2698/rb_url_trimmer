@@ -7,6 +7,14 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>{% block pageTitle %}{% endblock pageTitle %}</title>
+        <!-- Browser Tab Icon (Favicon) -->
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="{% static 'images/logo.png' %}"
+        />
+        <link rel="apple-touch-icon" href="{% static 'images/logo.png' %}" />
         {% tailwind_css %}
         <link
             rel="stylesheet"
