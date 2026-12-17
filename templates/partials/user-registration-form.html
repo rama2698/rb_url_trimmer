@@ -1,0 +1,119 @@
+<div class="">
+    <form method="POST" onsubmit="return handleUserRegistration(event, this);">
+        {% csrf_token %}
+        <div class="grid grid-cols-2 gap-[20px]">
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >First Name <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="firstName"
+                    class="rb-input-field"
+                    id="rb-register-first-name"
+                    type="text"
+                    required
+                    minlength="1"
+                    placeholder="Enter first name."
+                />
+            </div>
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >Last Name <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="lastName"
+                    class="rb-input-field"
+                    id="rb-register-last-name"
+                    type="text"
+                    required
+                    minlength="1"
+                    placeholder="Enter last name"
+                />
+            </div>
+
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >Username <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="username"
+                    class="rb-input-field"
+                    id="rb-register-username"
+                    type="text"
+                    required
+                    minlength="8"
+                    maxlength="10"
+                    placeholder="Enter username."
+                />
+            </div>
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >Email <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="email"
+                    class="rb-input-field"
+                    id="rb-register-email"
+                    type="email"
+                    required
+                    minlength="1"
+                    placeholder="Enter email."
+                />
+            </div>
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >Password <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="password"
+                    class="rb-input-field"
+                    id="rb-register-password"
+                    type="password"
+                    required
+                    minlength="8"
+                    maxlength="20"
+                    placeholder="Enter password."
+                />
+            </div>
+            <div class="rb-input-container">
+                <label class="rb-input-label"
+                    >Confirm Password
+                    <small class="rb-form-required">*</small></label
+                >
+                <input
+                    name="confirmPassword"
+                    class="rb-input-field"
+                    id="rb-register-confirm-password"
+                    type="password"
+                    required
+                    minlength="8"
+                    maxlength="20"
+                    placeholder="Enter password"
+                />
+            </div>
+        </div>
+
+        <div class="flex justify-center">
+            <button
+                class="rb-button-container"
+                style="
+                    --btn-font-size: 14;
+                    --btn-border-radius: 6px;
+                    --btn-padding: 5px 12px;
+                    --btn-bg-color: #f43f5e;
+                    --btn-text-color: #cbd5e1;
+                    --btn-hover-border: 1px solid transparent;
+                    --btn-hover-bg-color: #f43f5e;
+                    --btn-hover-text-color: #cbd5e1;
+                    --btn-hover-scale: 1;
+                    --btn-active-bg-color: #f43f5e;
+                    --btn-active-text-color: #cbd5e1;
+                "
+                type="submit"
+            >
+                <i class="fa-solid fa-user-plus"></i>
+                Register
+            </button>
+        </div>
+    </form>
+</div>
