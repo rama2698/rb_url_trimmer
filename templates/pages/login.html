@@ -1,0 +1,65 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+
+<!-- prettier-ignore -->
+{%block pageTitle%}URL Trimmer{%endblock pageTitle%}
+
+<!-- prettier-ignore -->
+{% block pageContent %}
+<div class="rb-page-content flex justify-center items-center">
+    <div class="w-full rb-page-center">
+        <div class="rb-page-max-w flex justify-center">
+            <div class="w-full rb-page-center">
+                <!-- prettier-ignore -->
+                {% if request.user.is_authenticated %}
+                <div
+                    class="w-fit rb-bg-glass rb-border p-[25px] rounded-xl flex items-center gap-[10px]"
+                >
+                    <i
+                        class="fa-solid fa-circle-check text-[#42aa42] text-[40px]"
+                    ></i>
+                    <div>
+                        User already loggedin as
+                        <span class="font-bold text-[#42aa42]"
+                            >{{request.user}}</span
+                        >
+                    </div>
+                </div>
+                <!-- prettier-ignore -->
+                {% else %}
+                <div
+                    class="rb-bg-glass rb-border rounded-xl p-[20px] w-[80%] min-h-[500px]"
+                >
+                    <div class="flex mb-[20px] rb-toggle-view-container">
+                        <button
+                            onclick="toggleLoginView('login')"
+                            id="rb-login-view-btn"
+                            class="w-[50%] rb-auth-view-btn rb-auth-view-btn-active"
+                        >
+                            Login
+                        </button>
+                        <button
+                            onclick="toggleLoginView('register')"
+                            id="rb-register-view-btn"
+                            class="w-[50%] rb-auth-view-btn"
+                        >
+                            Register
+                        </button>
+                    </div>
+                    <div id="rb-login-view" class="">
+                        <!-- prettier-ignore -->
+                        {% include 'partials/user-login-form.html' %}
+                    </div>
+                    <div id="rb-register-view" class="hidden">
+                        <!-- prettier-ignore -->
+                        {% include 'partials/user-registration-form.html' %}
+                    </div>
+                </div>
+                <!-- prettier-ignore -->
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<!-- prettier-ignore -->
+{% endblock pageContent %}
