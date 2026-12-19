@@ -11,9 +11,9 @@
         </div>
         <div class="mt-4 grid grid-cols-2 gap-3 text-center">
             <div
-                class="rb-feature-card text-[12px] font-bold text-center flex items-center justify-center"
+                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
                 style="
-                    --var-card-padding: 10px 8px;
+                    --var-card-padding: 15px 8px;
                     --var-card-color: #43bcff;
                     --var-card-border: 1px solid #43bcff;
                     --var-card-border-radius: 10px;
@@ -22,12 +22,12 @@
                     --var-card-shadow-color-2: transparent;
                 "
             >
-                {{overallImpressions.total_clicks}}
+                {{overallImpressions.total_clicks}} Clicks
             </div>
             <div
-                class="rb-feature-card text-[12px] font-bold text-center flex items-center justify-center"
+                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
                 style="
-                    --var-card-padding: 10px 8px;
+                    --var-card-padding: 15px 8px;
                     --var-card-color: #2ebd6e;
                     --var-card-border: 1px solid #2ebd6e;
                     --var-card-border-radius: 10px;
@@ -36,38 +36,160 @@
                     --var-card-shadow-color-2: transparent;
                 "
             >
-                18% Growth
-            </div>
-            <div
-                class="rb-feature-card text-[12px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 10px 8px;
-                    --var-card-color: #d0c136;
-                    --var-card-border: 1px solid #d0c136;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #d0c136;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
-            >
                 {{overallImpressions.total_links}} Links
             </div>
-            <div
-                class="rb-feature-card text-[12px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 10px 8px;
-                    --var-card-color: #ff637e;
-                    --var-card-border: 1px solid #ff637e;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #ff637e;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
-            >
-                {{overallImpressions.archived_links}} Archived
+            <!-- prettier-ignore -->
+            {% if overallImpressions.top_link.clicks > 0 %}
+            <div class="col-span-2 rb-bg-glass rb-border p-3 mt-[20px]">
+                <div
+                    class="rb-border-b text-white font-bold text-[14px] tracking-[1px] pb-[10px]"
+                >
+                    Most Clicked Link
+                </div>
+                <div class="w-full text-[12px] text-left px-2">
+                    <div>
+                        <a
+                            class="text-[#f43f5e]"
+                            href="{{overallImpressions.top_link.original_url}}"
+                            target="_blank"
+                        >
+                            {{overallImpressions.top_link.short_url}}
+                        </a>
+                    </div>
+                    <div class="text-[#a6a6a7]">
+                        {{overallImpressions.top_link.original_url}}
+                    </div>
+                    <div class="mt-[12px] flex gap-[15px] items-center">
+                        {% if overallImpressions.top_link.is_active %}
+                        <div
+                            class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
+                            style="
+                                --var-card-padding: 2px 5px;
+                                --var-card-color: #2ebd6e;
+                                --var-card-border: 1px solid #2ebd6e;
+                                --var-card-border-radius: 30px;
+                                --var-card-bg-color: #2ebd6e;
+                                --var-card-shadow-color-1: transparent;
+                                --var-card-shadow-color-2: transparent;
+                            "
+                        >
+                            ACTIVE
+                        </div>
+                        <!-- prettier-ignore -->
+                        {% else %}
+                        <div
+                            class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
+                            style="
+                                --var-card-padding: 2px 5px;
+                                --var-card-color: #ff637e;
+                                --var-card-border: 1px solid #ff637e;
+                                --var-card-border-radius: 30px;
+                                --var-card-bg-color: #ff637e;
+                                --var-card-shadow-color-1: transparent;
+                                --var-card-shadow-color-2: transparent;
+                            "
+                        >
+                            ARCHIVE
+                        </div>
+                        <!-- prettier-ignore -->
+                        {% endif %}
+                        <div
+                            class="rb-feature-card text-[10px] font-bold text-center"
+                            style="
+                                --var-card-padding: 2px 10px;
+                                --var-card-color: #43bcff;
+                                --var-card-border: 1px solid #43bcff;
+                                --var-card-border-radius: 30px;
+                                --var-card-bg-color: #43bcff;
+                                --var-card-shadow-color-1: transparent;
+                                --var-card-shadow-color-2: transparent;
+                            "
+                        >
+                            {{overallImpressions.top_link.clicks}} Total Clicks
+                        </div>
+                    </div>
+                    <div class="mt-[12px] flex items-center justify-left gap-4">
+                        <div
+                            class="rb-button-container"
+                            style="
+                                --btn-font-size: 12px;
+                                --btn-border-radius: 6px;
+                                --btn-padding: 5px;
+                                --btn-bg-color: transparent;
+                                --btn-text-color: #cbd5e1;
+                                --btn-hover-border: 1px solid
+                                    rgba(245, 158, 11, 0.25);
+                                --btn-hover-bg-color: transparent;
+                                --btn-hover-text-color: #cbd5e1;
+                                --btn-hover-scale: 1.1;
+                                --btn-active-bg-color: transparent;
+                                --btn-active-text-color: #cbd5e1;
+                            "
+                            data-copy-text="{{overallImpressions.top_link.short_url}}"
+                            onclick="
+                                copyToClipboard(this.dataset.copyText, this)
+                            "
+                        >
+                            <i class="fa-solid fa-copy"></i>
+                        </div>
+                        <div
+                            class="rb-button-container"
+                            style="
+                                --btn-font-size: 12px;
+                                --btn-border-radius: 6px;
+                                --btn-padding: 5px;
+                                --btn-bg-color: transparent;
+                                --btn-text-color: #cbd5e1;
+                                --btn-hover-border: 1px solid
+                                    rgba(245, 158, 11, 0.25);
+                                --btn-hover-bg-color: transparent;
+                                --btn-hover-text-color: #cbd5e1;
+                                --btn-hover-scale: 1.1;
+                                --btn-active-bg-color: transparent;
+                                --btn-active-text-color: #cbd5e1;
+                            "
+                            onclick="redirectPage('/dashboard/{{request.user}}/my-links')"
+                        >
+                            <i class="fa-solid fa-qrcode"></i>
+                        </div>
+                        <div
+                            class="rb-button-container"
+                            style="
+                                --btn-font-size: 12px;
+                                --btn-border-radius: 6px;
+                                --btn-padding: 5px;
+                                --btn-bg-color: transparent;
+                                --btn-text-color: #cbd5e1;
+                                --btn-hover-border: 1px solid
+                                    rgba(245, 158, 11, 0.25);
+                                --btn-hover-bg-color: transparent;
+                                --btn-hover-text-color: #cbd5e1;
+                                --btn-hover-scale: 1.1;
+                                --btn-active-bg-color: transparent;
+                                --btn-active-text-color: #cbd5e1;
+                            "
+                            onclick="toggleLinkState(this, '{{overallImpressions.top_link.short_code}}', {% if overallImpressions.top_link.is_active %}false{% else %}true{% endif %})"
+                        >
+                            <!-- prettier-ignore -->
+                            {% if overallImpressions.top_link.is_active %}
+                            <i class="fa-solid fa-ban"></i>
+                            <!-- prettier-ignore -->
+                            {% else %}
+                            <i class="fa-solid fa-circle-check"></i>
+                            <!-- prettier-ignore -->
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div
+                    id="rb-mb-most-clicked-link-chart-daily-bar"
+                    class="rb-glow-card rb-border-t mt-[20px] p-4 bg-gray-900/55 h-64 flex flex-col"
+                ></div>
             </div>
+            <!-- prettier-ignore -->
+            {% endif %}
         </div>
-        <div class="mt-6 grid grid-cols-2 gap-3">
+        <div class="mt-6 grid grid-cols-2 gap-3 font-bold">
             <div
                 class="rb-button-container flex justify-center items-center"
                 style="
@@ -216,7 +338,9 @@
             <!-- prettier-ignore -->
             {% if overallImpressions.top_link.clicks > 0 %}
             <div class="col-span-3 rb-bg-glass rb-border p-3 mt-[20px]">
-                <div class="rb-border-b text-white font-bold text-[14px]">
+                <div
+                    class="rb-border-b text-white font-bold text-[14px] tracking-[1px] pb-[10px]"
+                >
                     Most Clicked Link
                 </div>
                 <div class="w-full">
@@ -288,7 +412,10 @@
                                     --btn-active-bg-color: transparent;
                                     --btn-active-text-color: #cbd5e1;
                                 "
-                                onclick="redirectPage('/dashboard/{{request.user}}/my-links')"
+                                data-copy-text="{{overallImpressions.top_link.short_url}}"
+                                onclick="
+                                    copyToClipboard(this.dataset.copyText, this)
+                                "
                             >
                                 <i class="fa-solid fa-copy"></i>
                             </div>
@@ -328,9 +455,16 @@
                                     --btn-active-bg-color: transparent;
                                     --btn-active-text-color: #cbd5e1;
                                 "
-                                onclick="redirectPage('/dashboard/{{request.user}}/my-links')"
+                                onclick="toggleLinkState(this, '{{overallImpressions.top_link.short_code}}', {% if overallImpressions.top_link.is_active %}false{% else %}true{% endif %})"
                             >
+                                <!-- prettier-ignore -->
+                                {% if overallImpressions.top_link.is_active %}
                                 <i class="fa-solid fa-ban"></i>
+                                <!-- prettier-ignore -->
+                                {% else %}
+                                <i class="fa-solid fa-circle-check"></i>
+                                <!-- prettier-ignore -->
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -352,6 +486,16 @@
         rawAnalytics,
         {
             instanceKey: "rb-profile-card-bar-graph",
+            header: "Click Trends (Last 30 Days)",
+            info: "",
+            chartHeightClass: "h-48",
+        },
+    );
+    window.renderDailyBarChart(
+        "rb-mb-most-clicked-link-chart-daily-bar",
+        rawAnalytics,
+        {
+            instanceKey: "rb-mb-profile-card-bar-graph",
             header: "Click Trends (Last 30 Days)",
             info: "",
             chartHeightClass: "h-48",
