@@ -445,12 +445,12 @@ const renderAnalyticsChart = async (days = 7) => {
     const buttonElements = document.getElementsByClassName(
         "rb-analytic-filter-item",
     );
-    for (const btnEle of buttonElements) {
-        if (btnEle.classList.contains("rb-analytic-filter-active")) {
-            btnEle.classList.remove("rb-analytic-filter-active");
-        } else {
-            btnEle.classList.add("rb-analytic-filter-active");
-        }
+    if (days === 7) {
+        buttonElements[1].classList.remove("rb-analytic-filter-active");
+        buttonElements[0].classList.add("rb-analytic-filter-active");
+    } else {
+        buttonElements[0].classList.remove("rb-analytic-filter-active");
+        buttonElements[1].classList.add("rb-analytic-filter-active");
     }
 
     const data = await apiRequest("/api/users/get/link-impressions", {
