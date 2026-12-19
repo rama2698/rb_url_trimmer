@@ -446,9 +446,17 @@ const renderAnalyticsChart = async (days = 7) => {
         "rb-analytic-filter-item",
     );
     if (days === 7) {
+        const isAlreadyActive = buttonElements[0].classList.contains(
+            "rb-analytic-filter-active",
+        );
+        if (isAlreadyActive) return;
         buttonElements[1].classList.remove("rb-analytic-filter-active");
         buttonElements[0].classList.add("rb-analytic-filter-active");
     } else {
+        const isAlreadyActive = buttonElements[1].classList.contains(
+            "rb-analytic-filter-active",
+        );
+        if (isAlreadyActive) return;
         buttonElements[0].classList.remove("rb-analytic-filter-active");
         buttonElements[1].classList.add("rb-analytic-filter-active");
     }
@@ -457,23 +465,23 @@ const renderAnalyticsChart = async (days = 7) => {
         params: { days: days },
     });
     if (data) {
-        const createdEle = document.getElementById("rb-analytics-link-created");
-        if (createdEle) {
-            createdEle.innerText = data.links_created;
-        }
-        const archivedEle = document.getElementById(
-            "rb-analytics-link-archived",
-        );
-        if (archivedEle) {
-            archivedEle.innerText = data.links_archived;
-        }
         const clicksEle = document.getElementById("rb-analytics-link-clicks");
         if (clicksEle) {
-            clicksEle.innerText = data.total_clicks;
+            clicksEle.innerHTML = `<i class="fa-solid fa-arrow-pointer"></i> ${data.total_clicks}`;
         }
         const growthEle = document.getElementById("rb-analytics-link-growth");
         if (growthEle) {
-            growthEle.innerText = data.growth_pct;
+            if (data.growth_pct > 0) {
+                growthEle.classList.remove("text-[#2ebd6e]", "text-[#f43f5e]");
+                growthEle.classList.add("text-[#2ebd6e]");
+            } else {
+                growthEle.classList.remove("text-[#2ebd6e]", "text-[#f43f5e]");
+                growthEle.classList.add("text-[#f43f5e]");
+            }
+            growthEle.innerHTML =
+                data.growth_pct > 0
+                    ? `<i class="fa-solid fa-arrow-trend-up"></i> ${data.growth_pct}%`
+                    : `<i class="fa-solid fa-arrow-trend-down"></i> ${data.growth_pct}%`;
         }
 
         window.renderDailyBarChart(

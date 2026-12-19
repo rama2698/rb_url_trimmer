@@ -12,13 +12,13 @@
             class="rb-bg-glass rb-border rounded flex items-center text-center text-[10px] font-bold"
         >
             <div
-                class="p-2 rb-analytic-filter-item rounded-l w-[35px] rb-analytic-filter-active"
+                class="p-2 cursor-pointer rb-analytic-filter-item rounded-l w-[35px]"
                 onclick="renderAnalyticsChart(7)"
             >
                 7d
             </div>
             <div
-                class="p-2 rb-analytic-filter-item rounded-r w-[35px]"
+                class="p-2 cursor-pointer rb-analytic-filter-item rounded-r w-[35px]"
                 onclick="renderAnalyticsChart(30)"
             >
                 30d
@@ -32,15 +32,18 @@
         <div
             class="bg-[#101828] rounded-xl flex flex-col items-center justify-center gap-[8px] p-[15px]"
         >
-            <div class="text-[#43bcff] font-bold text-[14px]">Clicks</div>
-            <div id="rb-analytics-link-clicks" class="font-bold text-[24px]">
+            <div class="font-bold text-[14px]">Total Clicks</div>
+            <div
+                id="rb-analytics-link-clicks"
+                class="font-bold text-[24px] text-[#43bcff]"
+            >
                 0
             </div>
         </div>
         <div
             class="bg-[#101828] rounded-xl flex flex-col items-center justify-center gap-[8px] p-[15px]"
         >
-            <div class="text-[#43bcff] font-bold text-[14px]">Growth</div>
+            <div class="font-bold text-[14px]">Growth</div>
             <div id="rb-analytics-link-growth" class="font-bold text-[24px]">
                 0
             </div>

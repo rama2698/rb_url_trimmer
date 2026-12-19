@@ -4,11 +4,10 @@ async function loadPaginatedLinks({
     page = 1,
     pageSize = 15,
 }) {
-    console.log("paginated links");
     const data = await apiRequest("/api/links/get/user-links", {
         params: { type, page, pageSize },
     });
-    console.log(data);
+
     window.renderLinksIntoContainer(
         "rb-links-container",
         data.links || [],
