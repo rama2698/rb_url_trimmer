@@ -347,11 +347,11 @@
 </div>
 <script>
     const rawAnalytics = {{ overallImpressions.top_link.analytics_30d|safe }};
-
     window.renderDailyBarChart(
         "rb-most-clicked-link-chart-daily-bar",
         rawAnalytics,
         {
+            instanceKey: "rb-profile-card-bar-graph",
             header: "Click Trends (Last 30 Days)",
             info: "",
             chartHeightClass: "h-48",

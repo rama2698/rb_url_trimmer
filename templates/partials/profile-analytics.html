@@ -13,10 +13,14 @@
         >
             <div
                 class="p-2 rb-analytic-filter-item rounded-l w-[35px] rb-analytic-filter-active"
+                onclick="renderAnalyticsChart(7)"
             >
                 7d
             </div>
-            <div class="p-2 rb-analytic-filter-item rounded-r w-[35px]">
+            <div
+                class="p-2 rb-analytic-filter-item rounded-r w-[35px]"
+                onclick="renderAnalyticsChart(30)"
+            >
                 30d
             </div>
         </div>
@@ -25,94 +29,49 @@
         id="rb-chart-comparison-grid"
         class="grid grid-cols-1 md:grid-cols-2 gap-4 my-5"
     >
-        <!-- Div 1: Daily Clicks Bar Chart -->
         <div
-            id="div-chart-daily-bar"
-            class="rb-glow-card rounded-xl p-4 bg-gray-900/55 h-64 flex flex-col"
+            class="bg-[#101828] rounded-xl flex flex-col items-center justify-center gap-[8px] p-[15px]"
         >
-            <div class="mb-4">
-                <div class="text-xs font-medium text-slate-300 mb-1">
-                    Daily Clicks
-                </div>
-                <div class="text-[11px] text-slate-500 font-mono">
-                    Daily Bar Chart
-                </div>
-            </div>
-            <div
-                id="slot-chart-daily-bar"
-                class="relative flex-1 min-h-0 w-full"
-            >
-                <canvas
-                    id="canvas-daily-bar"
-                    class="w-full h-full block"
-                ></canvas>
+            <div class="text-[#43bcff] font-bold text-[14px]">Clicks</div>
+            <div id="rb-analytics-link-clicks" class="font-bold text-[24px]">
+                0
             </div>
         </div>
+        <div
+            class="bg-[#101828] rounded-xl flex flex-col items-center justify-center gap-[8px] p-[15px]"
+        >
+            <div class="text-[#43bcff] font-bold text-[14px]">Growth</div>
+            <div id="rb-analytics-link-growth" class="font-bold text-[24px]">
+                0
+            </div>
+        </div>
+        <!-- Div 1: Daily Clicks Bar Chart -->
+        <div
+            id="rb-profile-analytics-chart-daily-bar"
+            class="rb-glow-card rounded-xl p-4 bg-gray-900/55 h-64 flex flex-col"
+        ></div>
 
         <!-- Div 2: Smooth Area Trend Chart -->
         <div
-            id="div-chart-area-trend"
+            id="rb-profile-analytics-chart-area-trend"
             class="rb-glow-card rounded-xl p-4 bg-gray-900/55 h-64 flex flex-col"
-        >
-            <div class="mb-4">
-                <div class="text-xs font-medium text-slate-300 mb-1">
-                    Click Trend
-                </div>
-                <div class="text-[11px] text-slate-500 font-mono">
-                    10234 Total Click | 100% vs last period
-                </div>
-            </div>
-            <div
-                id="slot-chart-area-trend"
-                class="relative flex-1 min-h-0 w-full"
-            >
-                <canvas
-                    id="canvas-area-trend"
-                    class="w-full h-full block"
-                ></canvas>
-            </div>
-        </div>
+        ></div>
 
         <!-- Div 3: Top Performing Links Horizontal Bar Chart -->
         <div
-            id="div-chart-top-linkss"
+            id="rb-profile-analytics-chart-top-links"
             class="rb-glow-card rounded-xl p-4 bg-gray-900/55 h-64 flex flex-col"
-        >
-            <div class="mb-4">
-                <div class="text-xs font-medium text-slate-300">
-                    Top Performing Links
-                </div>
-            </div>
-            <div
-                id="slot-chart-top-links"
-                class="relative flex-1 min-h-0 w-full"
-            >
-                <canvas
-                    id="canvas-top-links"
-                    class="w-full h-full block"
-                ></canvas>
-            </div>
-        </div>
+        ></div>
 
         <!-- Div 4: Link Status Donut Chart -->
         <div
-            id="div-chart-link-status"
+            id="rb-profile-analytics-chart-link-status"
             class="rb-glow-card rounded-xl p-4 bg-gray-900/55 h-64 flex flex-col"
-        >
-            <div class="mb-4">
-                <div class="text-xs font-medium text-slate-300">
-                    Link Status
-                </div>
-            </div>
-            <div
-                id="slot-chart-link-status"
-                class="relative flex-1 min-h-0 w-full"
-            >
-                <canvas
-                    id="canvas-link-status"
-                    class="w-full h-full block"
-                ></canvas>
-            </div>
-        </div>
+        ></div>
     </div>
 </div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        renderAnalyticsChart(7);
+    });
+</script>
