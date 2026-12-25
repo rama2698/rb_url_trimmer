@@ -7,7 +7,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import EmptyPage, Paginator
 from django.db import IntegrityError
 from django.db.models import Count, F, IntegerField, Q, Sum
-from django.db.models.functions import Coalesce, TruncDate
+from django.db.models.functions import Coalesce
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -241,6 +241,13 @@ def get_user_link_details(request, short_code):
             .values("date", "clicks")
             .order_by("date")
         )
+        link_peak_day = (
+            DailyClickStat.objects.filter(short_url=link_obj_response)
+            .values("date")
+            .annotate(total_clicks=Sum("clicks"))
+            .order_by("-total_clicks", "-date")
+            .first()
+        )
 
         counts_by_day = {row["date"]: row["clicks"] for row in daily_rows}
         max_count = max(counts_by_day.values(), default=0)
@@ -271,6 +278,10 @@ def get_user_link_details(request, short_code):
                 link_obj_response.created_at.isoformat()
             ),
             "total_clicks_count": link_obj_response.clicks,
+            "peak_clicks": {
+                "date": date_utils.format_readable_date(link_peak_day["date"]) if link_peak_day["total_clicks"] > 0 else "No Data Available",
+                "clicks": link_peak_day["total_clicks"] or 0,
+            },
             "last_30_days_clicks_count": sum(item["value"] for item in analytics_30d),
             "impressions": analytics_30d,
             
