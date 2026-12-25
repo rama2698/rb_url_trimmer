@@ -8,6 +8,7 @@ urlpatterns = [
     path('logout/', views.logout_user, name='logoutUser'),
     # links api
     path("links/get/user-links", views.get_user_links, name="getUserLinks"),
+    path("links/get/<str:short_code>/details", views.get_user_link_details, name="getUserLinkDetails"),
     path("links/create/", views.create_trim_url, name="createLink"),
     path("links/archive-trimmed-url", views.archive_trimmed_url, name="archiveTrimmedUrl"),
     path("links/delete/", views.delete_trimmed_url, name="deleteTrimmedUrl"),
