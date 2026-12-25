@@ -220,8 +220,12 @@ def get_user_link_details(request, short_code):
             return JsonResponse({"errorMessage": "Request Forbidden."}, status=403)
 
         link_obj_response = get_object_or_404(
-            TrimmedUrl, short_code=short_code, user=request.user
+            TrimmedUrl, short_code=short_code
         )
+        if link_obj_response.user != request.user:
+            return JsonResponse({
+                "errorMessage": "Unauthorized Request."
+            }, status=403)
 
         now = timezone.now()
         start_date = (now - timedelta(days=29)).date()
