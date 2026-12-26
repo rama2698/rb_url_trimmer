@@ -1,0 +1,58 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+
+<!-- prettier-ignore -->
+{% block pageTitle %}URL Trimmer | {{errorCode}} - {{errorMessage}}{% endblock pageTitle %}
+
+<!-- prettier-ignore -->
+{% block pageContent %}
+<div class="rb-page-content rb-page-center md:px-[20px]">
+    <div class="w-full rb-page-center h-full">
+        <div class="rb-page-max-w flex justify-center flex-col items-center">
+            <div class="w-fit rb-bg-glass rounded-md rb-border flex gap-2">
+                <div class="p-4 rb-border-r flex items-center">
+                    <i
+                        class="fa-solid fa-triangle-exclamation text-[20px] md:text-[40px] text-[#f43f5f]"
+                    ></i>
+                </div>
+                <div class="p-4 flex items-center">
+                    <div class="text-[14px] md:text-[20px] font-bold">
+                        <div>
+                            <span class="text-rose-500">{{errorCode}}</span>
+                            <!-- prettier-ignore -->
+                            {% if errorTitle %}
+                            <span class="text-white">- {{errorTitle}}</span>
+                            <!-- prettier-ignore -->
+                            {% endif %}
+                        </div>
+                        <div class="text-sm text-gray-400">
+                            {{errorMessage}}
+                        </div>
+                        <div
+                            class="rb-button-container text-center mt-6"
+                            style="
+                                --btn-font-size: 14px;
+                                --btn-border-radius: 6px;
+                                --btn-padding: 5px 12px;
+                                --btn-bg-color: #393939;
+                                --btn-text-color: #fff;
+                                --btn-hover-border: 1px solid transparent;
+                                --btn-hover-bg-color: #393939;
+                                --btn-hover-text-color: #fff;
+                                --btn-hover-scale: 1;
+                                --btn-active-bg-color: #393939;
+                                --btn-active-text-color: #fff;
+                            "
+                            onclick="redirectPage('/')"
+                        >
+                            <i class="fa-solid fa-house-chimney"></i>
+                            Back to Home
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- prettier-ignore -->
+{% endblock pageContent %}
