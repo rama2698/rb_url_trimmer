@@ -7,27 +7,51 @@
 <!-- prettier-ignore -->
 {% block pageContent %}
 <div class="rb-page-content md:px-[20px]">
-    <div class="w-full rb-page-center py-8 px-4 h-full">
+    <div class="w-full flex justify-center">
         <div class="rb-page-max-w">
-            <div class="w-full">
-                {% comment %} profile info {% endcomment %}
-                <!-- prettier-ignore -->
-                {% include 'partials/profile-info-card.html' %}
-                <div class="w-full bg-[#0a1020] p-4 rounded mt-6">
-                    <div class="flex items-center justify-between">
-                        <div class="text-[14px] font-bold text-[#c2c2c2]">
-                            Recent Trimmed URLs
-                        </div>
+            <div
+                class="rb-bg-glass rb-border rounded p-3 font-bold text-[12px] md:text-[14px] flex items-center gap-2"
+            >
+                <div
+                    class="rb-button-container"
+                    style="
+                        --btn-font-size: 12px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #747474;
+                        --btn-text-color: #f9f9f9;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #747474;
+                        --btn-hover-text-color: #f9f9f9;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #747474;
+                        --btn-active-text-color: #f9f9f9;
+                    "
+                    title="Back to dashboard"
+                    onclick="redirectPage('/dashboard/{{request.user}}/')"
+                >
+                    <i class="fa-solid fa-arrow-left"></i>
+                </div>
+                <div class="text-[#cbd5e1]">{{request.user}}</div>
+                <div class="text-[#f1414f]">
+                    <i class="fa-solid fa-angle-right"></i>
+                </div>
+                <div class="text-[#cbd5e1]">links</div>
+            </div>
+            <div class="w-full rb-bg-glass p-4 rb-border rounded mt-6">
+                <div class="flex flex-wrap gap-3 items-center justify-between">
+                    <div class="text-[14px] font-bold text-[#c2c2c2]">
+                        Recent Trimmed URLs
                     </div>
                     <div
                         id="rb-links-pagination"
-                        class="mt-4 flex items-center justify-between text-xs text-slate-400"
-                    ></div>
-                    <div
-                        id="rb-links-container"
-                        class="mt-6 flex flex-col gap-4 text-[12px]"
+                        class="flex items-center justify-between text-xs text-slate-400"
                     ></div>
                 </div>
+                <div
+                    id="rb-links-container"
+                    class="mt-6 flex flex-col gap-4 text-[12px]"
+                ></div>
             </div>
         </div>
     </div>
