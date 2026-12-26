@@ -11,60 +11,246 @@
         </div>
         <div class="mt-4 grid grid-cols-2 gap-3 text-center">
             <div
-                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 15px 8px;
-                    --var-card-color: #43bcff;
-                    --var-card-border: 1px solid #43bcff;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #43bcff;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
+                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#43bcff]"
             >
-                {{overallImpressions.total_clicks}} Clicks
+                <div class="text-[10px]">Total Clicks</div>
+                <div
+                    class="md:mt-2 text-[16px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-hand-pointer"></i
+                    >{{overview.total_clicks_count}}
+                </div>
             </div>
             <div
-                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 15px 8px;
-                    --var-card-color: #2ebd6e;
-                    --var-card-border: 1px solid #2ebd6e;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #2ebd6e;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
+                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#2ebd6e]"
             >
-                {{overallImpressions.total_links}} Links
-            </div>
-            <!-- prettier-ignore -->
-            {% if overallImpressions.top_link.clicks > 0 %}
-            <div class="col-span-2 rb-bg-glass rb-border p-3 mt-[20px]">
+                <div class="text-[10px]">Active Links</div>
                 <div
-                    class="rb-border-b text-white font-bold text-[14px] tracking-[1px] pb-[10px]"
+                    class="md:mt-2 text-[16px] flex justify-center items-center gap-2"
                 >
-                    Most Clicked Link
+                    <i class="fa-solid fa-circle-check"></i
+                    >{{overview.active_links_count}}
                 </div>
-                <div class="w-full text-[12px] text-left px-2">
-                    <div>
-                        <a
-                            class="text-[#f43f5e]"
-                            href="{{overallImpressions.top_link.original_url}}"
-                            target="_blank"
-                        >
-                            {{overallImpressions.top_link.short_url}}
-                        </a>
-                    </div>
-                    <div class="text-[#a6a6a7]">
-                        {{overallImpressions.top_link.original_url}}
-                    </div>
-                    <div class="mt-[12px] flex gap-[15px] items-center">
-                        {% if overallImpressions.top_link.is_active %}
+            </div>
+            <div
+                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#f6ea4c]"
+            >
+                <div class="text-[10px]">Archived Links</div>
+                <div
+                    class="md:mt-2 text-[16px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-ban"></i
+                    >{{overview.archived_links_count}}
+                </div>
+            </div>
+            <div
+                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#ff637e]"
+            >
+                <div class="text-[10px]">Deleted Links</div>
+                <div
+                    class="md:mt-2 text-[16px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-trash"></i
+                    >{{overview.deleted_links_count}}
+                </div>
+            </div>
+        </div>
+        <div class="mt-6 grid grid-cols-2 gap-3 font-bold">
+            <div
+                class="rb-button-container flex justify-center items-center"
+                style="
+                    --btn-font-size: 10px;
+                    --btn-border-radius: 6px;
+                    --btn-padding: 5px 12px;
+                    --btn-bg-color: #f43f5e;
+                    --btn-text-color: #fff;
+                    --btn-hover-border: 1px solid transparent;
+                    --btn-hover-bg-color: #f43f5e;
+                    --btn-hover-text-color: #fff;
+                    --btn-hover-scale: 1;
+                    --btn-active-bg-color: #f43f5e;
+                    --btn-active-text-color: #fff;
+                    height: 35px;
+                "
+                onclick="redirectPage('/trim-url')"
+            >
+                <i class="fa-solid fa-plus"></i>
+                Trim New Link
+            </div>
+            <div
+                class="rb-button-container flex justify-center items-center"
+                style="
+                    --btn-font-size: 10px;
+                    --btn-border-radius: 6px;
+                    --btn-padding: 5px 12px;
+                    --btn-bg-color: #f43f5e;
+                    --btn-text-color: #fff;
+                    --btn-hover-border: 1px solid transparent;
+                    --btn-hover-bg-color: #f43f5e;
+                    --btn-hover-text-color: #fff;
+                    --btn-hover-scale: 1;
+                    --btn-active-bg-color: #f43f5e;
+                    --btn-active-text-color: #fff;
+                    height: 35px;
+                "
+                onclick="redirectToUserLink('/dashboard/{{request.user}}/links/')"
+            >
+                <i class="fa-solid fa-link"></i>
+                View All Links
+            </div>
+        </div>
+    </div>
+    <div class="hidden md:block">
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex gap-1 items-center">
+                <i
+                    class="fa-solid fa-circle-user text-[60px] text-gray-300 shrink-0"
+                ></i>
+                <div>
+                    <p class="text-sm text-gray-400">@rama</p>
+                    <p class="text-lg font-semibold text-white">
+                        Ramanand Bhagat
+                    </p>
+                </div>
+            </div>
+            <div class="flex gap-3 items-center">
+                <div
+                    class="rb-button-container flex justify-center items-center"
+                    style="
+                        --btn-font-size: 10px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #f43f5e;
+                        --btn-text-color: #fff;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #f43f5e;
+                        --btn-hover-text-color: #fff;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #f43f5e;
+                        --btn-active-text-color: #fff;
+                        height: 35px;
+                    "
+                    onclick="redirectPage('/trim-url')"
+                >
+                    <i class="fa-solid fa-plus"></i>
+                    Trim New Link
+                </div>
+                <div
+                    class="rb-button-container flex justify-center items-center"
+                    style="
+                        --btn-font-size: 10px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #f43f5e;
+                        --btn-text-color: #fff;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #f43f5e;
+                        --btn-hover-text-color: #fff;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #f43f5e;
+                        --btn-active-text-color: #fff;
+                        height: 35px;
+                    "
+                    onclick="exportUserLinksCsv()"
+                >
+                    <i class="fa-solid fa-download"></i>
+                    Export CSV
+                </div>
+                <div
+                    class="rb-button-container flex justify-center items-center"
+                    style="
+                        --btn-font-size: 10px;
+                        --btn-border-radius: 6px;
+                        --btn-padding: 5px 12px;
+                        --btn-bg-color: #f43f5e;
+                        --btn-text-color: #fff;
+                        --btn-hover-border: 1px solid transparent;
+                        --btn-hover-bg-color: #f43f5e;
+                        --btn-hover-text-color: #fff;
+                        --btn-hover-scale: 1;
+                        --btn-active-bg-color: #f43f5e;
+                        --btn-active-text-color: #fff;
+                        height: 35px;
+                    "
+                    onclick="redirectToUserLink('/dashboard/{{request.user}}/links')"
+                >
+                    <i class="fa-solid fa-link"></i>
+                    View All Links
+                </div>
+            </div>
+        </div>
+        <div class="mt-4 grid grid-cols-4 gap-3 text-center">
+            <div
+                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#43bcff]"
+            >
+                <div class="text-[12px]">Total Clicks</div>
+                <div
+                    class="mt-2 text-[24px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-hand-pointer"></i
+                    >{{overview.total_clicks_count}}
+                </div>
+            </div>
+            <div
+                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#2ebd6e]"
+            >
+                <div class="text-[12px]">Active Links</div>
+                <div
+                    class="mt-2 text-[24px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-circle-check"></i
+                    >{{overview.active_links_count}}
+                </div>
+            </div>
+            <div
+                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#f6ea4c]"
+            >
+                <div class="text-[12px]">Archived Links</div>
+                <div
+                    class="mt-2 text-[24px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-ban"></i
+                    >{{overview.archived_links_count}}
+                </div>
+            </div>
+            <div
+                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#ff637e]"
+            >
+                <div class="text-[12px]">Deleted Links</div>
+                <div
+                    class="mt-2 text-[24px] flex justify-center items-center gap-2"
+                >
+                    <i class="fa-solid fa-trash"></i
+                    >{{overview.deleted_links_count}}
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- prettier-ignore -->
+    {% if overview.top_link.total_clicks_count > 0 %}
+    <div class="col-span-4 rb-bg-glass rb-border p-3 mt-[20px]">
+        <div
+            class="rb-border-b text-white font-bold text-center text-[14px] tracking-[1px] pb-[10px]"
+        >
+            Most Clicked Link
+        </div>
+        <div class="w-full">
+            <div
+                class="flex flex-col md:flex-row justify-between md:items-center gap-2"
+            >
+                <div class="flex-1 text-left py-3">
+                    <a
+                        class="text-[#ff637e] text-[12px] break-all"
+                        href="{{overview.top_link.original_url}}"
+                        target="_blank"
+                        >{{overview.top_link.short_url}}</a
+                    >
+                    <div class="flex flex-wrap gap-2 mt-[10px]">
+                        {% if overview.top_link.is_active %}
                         <div
-                            class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
+                            class="rb-feature-card text-[10px] font-bold text-center"
                             style="
-                                --var-card-padding: 2px 5px;
+                                --var-card-padding: 2px 10px;
                                 --var-card-color: #2ebd6e;
                                 --var-card-border: 1px solid #2ebd6e;
                                 --var-card-border-radius: 30px;
@@ -78,9 +264,9 @@
                         <!-- prettier-ignore -->
                         {% else %}
                         <div
-                            class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
+                            class="rb-feature-card text-[10px] font-bold text-center"
                             style="
-                                --var-card-padding: 2px 5px;
+                                --var-card-padding: 2px 10px;
                                 --var-card-color: #ff637e;
                                 --var-card-border: 1px solid #ff637e;
                                 --var-card-border-radius: 30px;
@@ -105,397 +291,133 @@
                                 --var-card-shadow-color-2: transparent;
                             "
                         >
-                            {{overallImpressions.top_link.clicks}} Total Clicks
-                        </div>
-                    </div>
-                    <div class="mt-[12px] flex items-center justify-left gap-4">
-                        <div
-                            class="rb-button-container"
-                            style="
-                                --btn-font-size: 12px;
-                                --btn-border-radius: 6px;
-                                --btn-padding: 5px;
-                                --btn-bg-color: transparent;
-                                --btn-text-color: #cbd5e1;
-                                --btn-hover-border: 1px solid
-                                    rgba(245, 158, 11, 0.25);
-                                --btn-hover-bg-color: transparent;
-                                --btn-hover-text-color: #cbd5e1;
-                                --btn-hover-scale: 1.1;
-                                --btn-active-bg-color: transparent;
-                                --btn-active-text-color: #cbd5e1;
-                            "
-                            data-copy-text="{{overallImpressions.top_link.short_url}}"
-                            onclick="
-                                copyToClipboard(this.dataset.copyText, this)
-                            "
-                        >
-                            <i class="fa-solid fa-copy"></i>
-                        </div>
-                        <div
-                            class="rb-button-container"
-                            style="
-                                --btn-font-size: 12px;
-                                --btn-border-radius: 6px;
-                                --btn-padding: 5px;
-                                --btn-bg-color: transparent;
-                                --btn-text-color: #cbd5e1;
-                                --btn-hover-border: 1px solid
-                                    rgba(245, 158, 11, 0.25);
-                                --btn-hover-bg-color: transparent;
-                                --btn-hover-text-color: #cbd5e1;
-                                --btn-hover-scale: 1.1;
-                                --btn-active-bg-color: transparent;
-                                --btn-active-text-color: #cbd5e1;
-                            "
-                            onclick="redirectPage('/dashboard/{{request.user}}/my-links')"
-                        >
-                            <i class="fa-solid fa-qrcode"></i>
-                        </div>
-                        <div
-                            class="rb-button-container"
-                            style="
-                                --btn-font-size: 12px;
-                                --btn-border-radius: 6px;
-                                --btn-padding: 5px;
-                                --btn-bg-color: transparent;
-                                --btn-text-color: #cbd5e1;
-                                --btn-hover-border: 1px solid
-                                    rgba(245, 158, 11, 0.25);
-                                --btn-hover-bg-color: transparent;
-                                --btn-hover-text-color: #cbd5e1;
-                                --btn-hover-scale: 1.1;
-                                --btn-active-bg-color: transparent;
-                                --btn-active-text-color: #cbd5e1;
-                            "
-                            onclick="toggleLinkState(this, '{{overallImpressions.top_link.short_code}}', {% if overallImpressions.top_link.is_active %}false{% else %}true{% endif %})"
-                        >
-                            <!-- prettier-ignore -->
-                            {% if overallImpressions.top_link.is_active %}
-                            <i class="fa-solid fa-ban"></i>
-                            <!-- prettier-ignore -->
-                            {% else %}
-                            <i class="fa-solid fa-circle-check"></i>
-                            <!-- prettier-ignore -->
-                            {% endif %}
+                            {{overview.top_link.total_clicks_count}} Clicks
                         </div>
                     </div>
                 </div>
+                <div class="flex flex-wrap items-center gap-3 mt-3 md:mt-0">
+                    <div
+                        class="rb-button-container"
+                        style="
+                            --btn-font-size: 11px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px;
+                            --btn-bg-color: #393939;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: #393939;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: #393939;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        data-copy-text="{{overview.top_link.short_url}}"
+                        onclick="copyToClipboard(this.dataset.copyText, this)"
+                        title="Copy Trimmed URL"
+                    >
+                        <i class="fa-solid fa-copy"></i> Copy
+                    </div>
+                    <div
+                        class="rb-button-container"
+                        style="
+                            --btn-font-size: 11px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px;
+                            --btn-bg-color: #393939;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: #393939;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: #393939;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="toggleLinkActiveState(this, '{{overview.top_link.short_code}}', {% if overview.top_link.is_active %}false{% else %}true{% endif %})"
+                        title="{%if overview.top_link.is_active%}Mark Archive{%else%}Mark Active{%endif%}"
+                    >
+                        <!-- prettier-ignore -->
+                        {% if overview.top_link.is_active %}
+                        <i class="fa-solid fa-ban"></i>
+                        Archive
+                        <!-- prettier-ignore -->
+                        {% else %}
+                        <i class="fa-solid fa-circle-check"></i>
+                        Active
+                        <!-- prettier-ignore -->
+                        {% endif %}
+                    </div>
+                    <div
+                        class="rb-button-container"
+                        style="
+                            --btn-font-size: 11px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px;
+                            --btn-bg-color: #393939;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: #393939;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: #393939;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="confirmDeleteLink(this, '{{overview.top_link.short_code}}')"
+                        title="Delete Link"
+                    >
+                        <i class="fa-solid fa-trash"></i>
+                        Delete
+                    </div>
+                    <div
+                        class="rb-button-container"
+                        style="
+                            --btn-font-size: 11px;
+                            --btn-border-radius: 6px;
+                            --btn-padding: 5px;
+                            --btn-bg-color: #393939;
+                            --btn-text-color: #cbd5e1;
+                            --btn-hover-border: 1px solid
+                                rgba(245, 158, 11, 0.25);
+                            --btn-hover-bg-color: #393939;
+                            --btn-hover-text-color: #cbd5e1;
+                            --btn-hover-scale: 1.1;
+                            --btn-active-bg-color: #393939;
+                            --btn-active-text-color: #cbd5e1;
+                        "
+                        onclick="redirectPage('/dashboard/{{request.user}}/links/{{overview.top_link.short_code}}')"
+                        title="View Link Details"
+                    >
+                        <i class="fa-solid fa-eye"></i>
+                        View
+                    </div>
+                </div>
+            </div>
+            <div class="rb-border-t rb-border-b mt-3 py-3 text-[12px]">
                 <div
-                    id="rb-mb-most-clicked-link-chart-daily-bar"
-                    class="rb-glow-card rb-border-t mt-[20px] p-4 bg-gray-900/55 h-64 flex flex-col"
-                ></div>
-            </div>
-            <!-- prettier-ignore -->
-            {% endif %}
-        </div>
-        <div class="mt-6 grid grid-cols-2 gap-3 font-bold">
-            <div
-                class="rb-button-container flex justify-center items-center"
-                style="
-                    --btn-font-size: 10px;
-                    --btn-border-radius: 6px;
-                    --btn-padding: 5px 12px;
-                    --btn-bg-color: #f43f5e;
-                    --btn-text-color: #cbd5e1;
-                    --btn-hover-border: 1px solid transparent;
-                    --btn-hover-bg-color: #f43f5e;
-                    --btn-hover-text-color: #cbd5e1;
-                    --btn-hover-scale: 1;
-                    --btn-active-bg-color: #f43f5e;
-                    --btn-active-text-color: #cbd5e1;
-                    height: 35px;
-                "
-                onclick="handleUserRegistration()"
-            >
-                <i class="fa-solid fa-plus"></i>
-                Trim New Link
-            </div>
-            <div
-                class="rb-button-container flex justify-center items-center"
-                style="
-                    --btn-font-size: 10px;
-                    --btn-border-radius: 6px;
-                    --btn-padding: 5px 12px;
-                    --btn-bg-color: #f43f5e;
-                    --btn-text-color: #cbd5e1;
-                    --btn-hover-border: 1px solid transparent;
-                    --btn-hover-bg-color: #f43f5e;
-                    --btn-hover-text-color: #cbd5e1;
-                    --btn-hover-scale: 1;
-                    --btn-active-bg-color: #f43f5e;
-                    --btn-active-text-color: #cbd5e1;
-                    height: 35px;
-                "
-                onclick="handleUserRegistration()"
-            >
-                <i class="fa-solid fa-download"></i>
-                Export CSV
+                    class="w-full text-[#a6a6a7] truncate"
+                    title="{{overview.top_link.original_url}}"
+                >
+                    {{overview.top_link.original_url}}
+                </div>
             </div>
         </div>
+        <div
+            id="rb-most-clicked-link-chart-daily-bar"
+            class="rb-glow-card mt-[20px] p-4 bg-gray-900/55 h-64 flex flex-col"
+        ></div>
     </div>
-    <div class="hidden md:block">
-        <div class="flex items-center justify-between gap-4">
-            <div class="flex gap-1 items-center">
-                <i
-                    class="fa-solid fa-circle-user text-[60px] text-gray-300 shrink-0"
-                ></i>
-                <div>
-                    <p class="text-sm text-gray-400">@rama</p>
-                    <p class="text-lg font-semibold text-white">
-                        Ramanand Bhagat
-                    </p>
-                </div>
-            </div>
-            <div class="flex gap-3 items-center">
-                <div
-                    class="rb-button-container flex justify-center items-center"
-                    style="
-                        --btn-font-size: 12px;
-                        --btn-border-radius: 6px;
-                        --btn-padding: 5px 12px;
-                        --btn-bg-color: #f43f5e;
-                        --btn-text-color: #cbd5e1;
-                        --btn-hover-border: 1px solid transparent;
-                        --btn-hover-bg-color: #f43f5e;
-                        --btn-hover-text-color: #cbd5e1;
-                        --btn-hover-scale: 1;
-                        --btn-active-bg-color: #f43f5e;
-                        --btn-active-text-color: #cbd5e1;
-                        height: 35px;
-                    "
-                    onclick="handleUserRegistration()"
-                >
-                    <i class="fa-solid fa-plus"></i>
-                    Trim New Link
-                </div>
-                <div
-                    class="rb-button-container flex justify-center items-center"
-                    style="
-                        --btn-font-size: 12px;
-                        --btn-border-radius: 6px;
-                        --btn-padding: 5px 12px;
-                        --btn-bg-color: #f43f5e;
-                        --btn-text-color: #cbd5e1;
-                        --btn-hover-border: 1px solid transparent;
-                        --btn-hover-bg-color: #f43f5e;
-                        --btn-hover-text-color: #cbd5e1;
-                        --btn-hover-scale: 1;
-                        --btn-active-bg-color: #f43f5e;
-                        --btn-active-text-color: #cbd5e1;
-                        height: 35px;
-                    "
-                    onclick="handleUserRegistration()"
-                >
-                    <i class="fa-solid fa-download"></i>
-                    Export CSV
-                </div>
-            </div>
-        </div>
-        <div class="mt-4 grid grid-cols-3 gap-3 text-center">
-            <div
-                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 15px 8px;
-                    --var-card-color: #43bcff;
-                    --var-card-border: 1px solid #43bcff;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #43bcff;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
-            >
-                {{overallImpressions.total_clicks}} Clicks
-            </div>
-            <div
-                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 15px 8px;
-                    --var-card-color: #2ebd6e;
-                    --var-card-border: 1px solid #2ebd6e;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #2ebd6e;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
-            >
-                {{overallImpressions.total_links}} Links
-            </div>
-            <div
-                class="rb-feature-card text-[14px] font-bold text-center flex items-center justify-center"
-                style="
-                    --var-card-padding: 15px 8px;
-                    --var-card-color: #ff637e;
-                    --var-card-border: 1px solid #ff637e;
-                    --var-card-border-radius: 10px;
-                    --var-card-bg-color: #ff637e;
-                    --var-card-shadow-color-1: transparent;
-                    --var-card-shadow-color-2: transparent;
-                "
-            >
-                {{overallImpressions.archived_links}} Archived
-            </div>
-            <!-- prettier-ignore -->
-            {% if overallImpressions.top_link.clicks > 0 %}
-            <div class="col-span-3 rb-bg-glass rb-border p-3 mt-[20px]">
-                <div
-                    class="rb-border-b text-white font-bold text-[14px] tracking-[1px] pb-[10px]"
-                >
-                    Most Clicked Link
-                </div>
-                <div class="w-full">
-                    <div class="flex items-center gap-[10px] text-[12px] p-3">
-                        <div class="flex-1 text-left">
-                            <a
-                                class="text-[#f43f5e]"
-                                href="{{overallImpressions.top_link.original_url}}"
-                                target="_blank"
-                            >
-                                {{overallImpressions.top_link.short_url}}
-                            </a>
-                            <div class="text-[#a6a6a7]">
-                                {{overallImpressions.top_link.original_url}}
-                            </div>
-                        </div>
-                        <div class="w-[90px] text-right text-[#43bcff]">
-                            {{overallImpressions.top_link.clicks}} Clicks
-                        </div>
-                        <div>
-                            {% if overallImpressions.top_link.is_active %}
-                            <div
-                                class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
-                                style="
-                                    --var-card-padding: 2px 5px;
-                                    --var-card-color: #2ebd6e;
-                                    --var-card-border: 1px solid #2ebd6e;
-                                    --var-card-border-radius: 30px;
-                                    --var-card-bg-color: #2ebd6e;
-                                    --var-card-shadow-color-1: transparent;
-                                    --var-card-shadow-color-2: transparent;
-                                "
-                            >
-                                ACTIVE
-                            </div>
-                            <!-- prettier-ignore -->
-                            {% else %}
-                            <div
-                                class="rb-feature-card text-[10px] font-bold w-[60px] text-center"
-                                style="
-                                    --var-card-padding: 2px 5px;
-                                    --var-card-color: #ff637e;
-                                    --var-card-border: 1px solid #ff637e;
-                                    --var-card-border-radius: 30px;
-                                    --var-card-bg-color: #ff637e;
-                                    --var-card-shadow-color-1: transparent;
-                                    --var-card-shadow-color-2: transparent;
-                                "
-                            >
-                                ARCHIVE
-                            </div>
-                            <!-- prettier-ignore -->
-                            {% endif %}
-                        </div>
-                        <div class="flex items-center justify-left gap-4">
-                            <div
-                                class="rb-button-container"
-                                style="
-                                    --btn-font-size: 12px;
-                                    --btn-border-radius: 6px;
-                                    --btn-padding: 5px;
-                                    --btn-bg-color: transparent;
-                                    --btn-text-color: #cbd5e1;
-                                    --btn-hover-border: 1px solid
-                                        rgba(245, 158, 11, 0.25);
-                                    --btn-hover-bg-color: transparent;
-                                    --btn-hover-text-color: #cbd5e1;
-                                    --btn-hover-scale: 1.1;
-                                    --btn-active-bg-color: transparent;
-                                    --btn-active-text-color: #cbd5e1;
-                                "
-                                data-copy-text="{{overallImpressions.top_link.short_url}}"
-                                onclick="
-                                    copyToClipboard(this.dataset.copyText, this)
-                                "
-                            >
-                                <i class="fa-solid fa-copy"></i>
-                            </div>
-                            <div
-                                class="rb-button-container"
-                                style="
-                                    --btn-font-size: 12px;
-                                    --btn-border-radius: 6px;
-                                    --btn-padding: 5px;
-                                    --btn-bg-color: transparent;
-                                    --btn-text-color: #cbd5e1;
-                                    --btn-hover-border: 1px solid
-                                        rgba(245, 158, 11, 0.25);
-                                    --btn-hover-bg-color: transparent;
-                                    --btn-hover-text-color: #cbd5e1;
-                                    --btn-hover-scale: 1.1;
-                                    --btn-active-bg-color: transparent;
-                                    --btn-active-text-color: #cbd5e1;
-                                "
-                                onclick="redirectPage('/dashboard/{{request.user}}/my-links')"
-                            >
-                                <i class="fa-solid fa-qrcode"></i>
-                            </div>
-                            <div
-                                class="rb-button-container"
-                                style="
-                                    --btn-font-size: 12px;
-                                    --btn-border-radius: 6px;
-                                    --btn-padding: 5px;
-                                    --btn-bg-color: transparent;
-                                    --btn-text-color: #cbd5e1;
-                                    --btn-hover-border: 1px solid
-                                        rgba(245, 158, 11, 0.25);
-                                    --btn-hover-bg-color: transparent;
-                                    --btn-hover-text-color: #cbd5e1;
-                                    --btn-hover-scale: 1.1;
-                                    --btn-active-bg-color: transparent;
-                                    --btn-active-text-color: #cbd5e1;
-                                "
-                                onclick="toggleLinkState(this, '{{overallImpressions.top_link.short_code}}', {% if overallImpressions.top_link.is_active %}false{% else %}true{% endif %})"
-                            >
-                                <!-- prettier-ignore -->
-                                {% if overallImpressions.top_link.is_active %}
-                                <i class="fa-solid fa-ban"></i>
-                                <!-- prettier-ignore -->
-                                {% else %}
-                                <i class="fa-solid fa-circle-check"></i>
-                                <!-- prettier-ignore -->
-                                {% endif %}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div
-                    id="rb-most-clicked-link-chart-daily-bar"
-                    class="rb-glow-card rb-border-t mt-[20px] p-4 bg-gray-900/55 h-64 flex flex-col"
-                ></div>
-            </div>
-            <!-- prettier-ignore -->
-            {% endif %}
-        </div>
-    </div>
+    <!-- prettier-ignore -->
+    {% endif %}
 </div>
 <script>
-    const rawAnalytics = {{ overallImpressions.top_link.analytics_30d|safe }};
+    const rawAnalytics = {{ overview.top_link.impressions_30d|default:"[]"|safe }};
     window.renderDailyBarChart(
         "rb-most-clicked-link-chart-daily-bar",
         rawAnalytics,
         {
             instanceKey: "rb-profile-card-bar-graph",
-            header: "Click Trends (Last 30 Days)",
-            info: "",
-            chartHeightClass: "h-48",
-        },
-    );
-    window.renderDailyBarChart(
-        "rb-mb-most-clicked-link-chart-daily-bar",
-        rawAnalytics,
-        {
-            instanceKey: "rb-mb-profile-card-bar-graph",
             header: "Click Trends (Last 30 Days)",
             info: "",
             chartHeightClass: "h-48",
