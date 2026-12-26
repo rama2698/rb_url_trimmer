@@ -13,15 +13,21 @@
         >
             <div
                 class="p-2 cursor-pointer rb-analytic-filter-item rounded-l w-[35px]"
-                onclick="renderAnalyticsChart(7)"
+                onclick="renderAnalyticsChart(this, 7)"
             >
                 7d
             </div>
             <div
                 class="p-2 cursor-pointer rb-analytic-filter-item rounded-r w-[35px]"
-                onclick="renderAnalyticsChart(30)"
+                onclick="renderAnalyticsChart(this, 30)"
             >
                 30d
+            </div>
+            <div
+                class="p-2 cursor-pointer rb-analytic-filter-item rounded-r w-[35px]"
+                onclick="renderAnalyticsChart(this, 60)"
+            >
+                60d
             </div>
         </div>
     </div>
@@ -75,6 +81,9 @@
 </div>
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        renderAnalyticsChart(7);
+        const buttonElements = document.getElementsByClassName(
+            "rb-analytic-filter-item",
+        );
+        renderAnalyticsChart(buttonElements[0], 7);
     });
 </script>
