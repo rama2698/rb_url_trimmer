@@ -72,35 +72,35 @@
                             <div
                                 class="rounded-xl bg-[#121521] border border-gray-800 shadow-xl py-1.5 text-sm"
                             >
-                                <a
-                                    href="/dashboard/{{request.user}}"
-                                    class="flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                <div
+                                    onclick="redirectPage('/dashboard/{{request.user}}')"
+                                    class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
                                 >
                                     <i
                                         class="fa-regular fa-user text-xs text-gray-400"
                                     ></i>
                                     <span>Profile</span>
-                                </a>
-                                <a
-                                    href="/trim-url"
-                                    class="flex md:hidden items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
-                                >
-                                    <i
-                                        class="fa-solid fa-scissors text-xs text-gray-400"
-                                    ></i>
-                                    <span>Trimmer</span>
-                                </a>
-                                <a
-                                    href="/dashboard/{{request.user}}/my-links"
-                                    class="hidden flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                </div>
+                                <div
+                                    onclick="redirectToUserLink('/dashboard/{{request.user}}/links')"
+                                    class="cursor-pointer flex items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
                                 >
                                     <i
                                         class="fa-solid fa-link text-xs text-gray-400"
                                     ></i>
                                     <span>My Links</span>
-                                </a>
+                                </div>
+                                <div
+                                    onclick="redirectPage('/trim-url')"
+                                    class="cursor-pointer flex md:hidden items-center gap-2.5 px-3.5 py-2 text-gray-200 hover:bg-gray-800/80 hover:text-white transition"
+                                >
+                                    <i
+                                        class="fa-solid fa-scissors text-xs text-gray-400"
+                                    ></i>
+                                    <span>Trimmer</span>
+                                </div>
 
-                                <button
+                                <div
                                     id="rb-logout-option"
                                     type="button"
                                     class="w-full flex items-center gap-2.5 px-3.5 py-2 text-left text-rose-400 hover:bg-gray-800/80 hover:text-rose-300 transition cursor-pointer"
@@ -110,7 +110,7 @@
                                         class="fa-solid fa-right-from-bracket text-xs"
                                     ></i>
                                     <span>Logout</span>
-                                </button>
+                                </div>
                             </div>
                         </div>
                     </div>
