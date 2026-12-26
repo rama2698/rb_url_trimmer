@@ -10,6 +10,7 @@ from django.utils.encoding import force_str
 
 from backend.models import DailyClickStat
 from backend import date_utils
+from rb_url_trimmer import default_response_config
 
 # ====================================
 # url validator
@@ -30,11 +31,15 @@ def parse_json_body(request):
     try:
         data = json.loads(force_str(request.body or "{}"))
     except (json.JSONDecodeError, UnicodeDecodeError):
-        return None, JsonResponse({"error": "Invalid JSON payload."}, status=400)
+        return None, JsonResponse(
+            default_response_config.INVALID_JSON,
+            status=400
+        )
 
     if not isinstance(data, dict):
         return None, JsonResponse(
-            {"error": "Request body must be a JSON object."}, status=400
+            default_response_config.PAYLOAD_NOT_JSON,
+            status=400
         )
     return data, None
 

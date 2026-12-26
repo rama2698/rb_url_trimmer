@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from backend import date_utils
+from rb_url_trimmer import default_response_config
 
 from .models import DailyClickStat, TrimmedUrl
 from . import utils
@@ -26,7 +27,7 @@ User = get_user_model()
 @require_POST
 def login_user(request):
     try:
-        data, err_response = utils._parse_json_body(request)
+        data, err_response = utils.parse_json_body(request)
         if err_response:
             return err_response
 
@@ -35,7 +36,10 @@ def login_user(request):
 
         user = authenticate(request, username=username, password=password)
         if not user:
-            return JsonResponse({"errorMessage": "Invalid username or password."}, status=401)
+            return JsonResponse(
+                default_response_config.INVALID_LOGIN_CREDENTIALS,
+                status=400
+            )
 
         login(request, user)
         request.session.set_expiry(86400)
@@ -43,6 +47,8 @@ def login_user(request):
     except Exception as e:
         print(f"[API ERROR]- /login - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -52,7 +58,7 @@ def login_user(request):
 @require_POST
 def register_user(request):
     try:
-        data, err_response = utils._parse_json_body(request)
+        data, err_response = utils.parse_json_body(request)
         if err_response:
             return err_response
 
@@ -64,16 +70,35 @@ def register_user(request):
 
         if not username or not password:
             return JsonResponse(
-                {"errorMessage": "Username and password are required."}, status=400
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Invalid form.",
+                    "errorMessage": "Username and password are required."
+                },
+                status=400
             )
 
         if User.objects.filter(username__iexact=username).exists():
-            return JsonResponse({"errorMessage": "Username is already taken."}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Username Not Available.",
+                    "errorMessage": "Username already taken."
+                },
+                status=400
+            )
 
         try:
             validate_password(password)
         except ValidationError as exc:
-            return JsonResponse({"error": exc.messages}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Password Invalid.",
+                    "error": exc.messages
+                },
+                status=400
+            )
 
         user = User.objects.create_user(
             first_name=first_name,
@@ -90,6 +115,8 @@ def register_user(request):
     except Exception as e:
         print(f"[API ERROR]- /register - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -104,6 +131,8 @@ def logout_user(request):
     except Exception as e:
         print(f"[API ERROR]- /logout - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Logout Failed.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -114,7 +143,10 @@ def logout_user(request):
 def get_user_links(request):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden."}, status=403)
+            return JsonResponse(
+                default_response_config.UNAUTHORIZED_PAGE_REQUEST,
+                status=403
+            )
 
         days_window = 30
 
@@ -208,6 +240,8 @@ def get_user_links(request):
     except Exception as e:
         print(f"[API ERROR]- /get-user-links - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -217,15 +251,21 @@ def get_user_links(request):
 def get_user_link_details(request, short_code):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden."}, status=403)
+            return JsonResponse(
+                default_response_config.UNAUTHORIZED_PAGE_REQUEST,
+                status=403
+            )
 
-        link_obj_response = get_object_or_404(
-            TrimmedUrl, short_code=short_code
-        )
+        link_obj_response = TrimmedUrl.objects.filter(
+            short_code=short_code
+        ).first()
+        if not link_obj_response:
+            return JsonResponse(default_response_config.LINK_NOT_FOUND)
         if link_obj_response.user != request.user:
-            return JsonResponse({
-                "errorMessage": "Unauthorized Request."
-            }, status=403)
+            return JsonResponse(
+                default_response_config.UNAUTHORIZED_PAGE_REQUEST,
+                status=403
+            )
 
         now = timezone.now()
         start_date = (now - timedelta(days=29)).date()
@@ -248,7 +288,7 @@ def get_user_link_details(request, short_code):
             .order_by("-total_clicks", "-date")
             .first()
         )
-
+        peak_clicks = {"date": "No Data Available", "clicks": 0 } if not link_peak_day else {"date": date_utils.format_readable_date(link_peak_day["date"]), "clicks": link_peak_day["total_clicks"] or 0 }
         counts_by_day = {row["date"]: row["clicks"] for row in daily_rows}
         max_count = max(counts_by_day.values(), default=0)
 
@@ -278,10 +318,7 @@ def get_user_link_details(request, short_code):
                 link_obj_response.created_at.isoformat()
             ),
             "total_clicks_count": link_obj_response.clicks,
-            "peak_clicks": {
-                "date": date_utils.format_readable_date(link_peak_day["date"]) if link_peak_day["total_clicks"] > 0 else "No Data Available",
-                "clicks": link_peak_day["total_clicks"] or 0,
-            },
+            "peak_clicks": peak_clicks,
             "last_30_days_clicks_count": sum(item["value"] for item in analytics_30d),
             "impressions": analytics_30d,
             
@@ -289,6 +326,8 @@ def get_user_link_details(request, short_code):
     except Exception as e:
         print(f"[ERROR get_user_link_details] - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -300,7 +339,7 @@ def get_user_link_details(request, short_code):
 def create_trim_url(request):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden!"}, status=403)
+            return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
 
         data, err_response = utils.parse_json_body(request)
         if err_response:
@@ -308,13 +347,25 @@ def create_trim_url(request):
 
         raw_url = data.get("url")
         if not isinstance(raw_url, str) or not raw_url.strip():
-            return JsonResponse({"errorMessage": "URL is required"}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Invalid Form",
+                    "errorMessage": "URL is required"
+                },
+                status=400
+            )
 
         try:
             normalized_url = utils.normalize_url(raw_url)
         except ValidationError:
             return JsonResponse(
-                {"errorMessage": "Please enter a valid https URL."}, status=400
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Invalid Form",
+                    "errorMessage": "Enter a valid https URL."
+                },
+                status=400
             )
 
         try:
@@ -326,6 +377,8 @@ def create_trim_url(request):
         except IntegrityError:
             return JsonResponse(
                 {
+                    "errorCode": 409,
+                    "errorTitle": "Internal Server Error",
                     "errorMessage": "Could not generate a unique short link. Please try again."
                 },
                 status=409,
@@ -349,6 +402,8 @@ def create_trim_url(request):
     except Exception as e:
         print(f"[API ERROR]- /create-trim-url - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -359,7 +414,7 @@ def create_trim_url(request):
 def archive_trimmed_url(request):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden."}, status=403)
+            return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
 
         data, err_response = utils.parse_json_body(request)
         if err_response:
@@ -367,7 +422,14 @@ def archive_trimmed_url(request):
 
         short_code = (data.get("shortCode") or "").strip()
         if not short_code:
-            return JsonResponse({"errorMessage": "shortCode is required."}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Invalid Form",
+                    "errorMessage": "shortCode is required."
+                },
+                status=400
+            )
 
         to_active = bool(data.get("toActive", False))
         link = get_object_or_404(TrimmedUrl, short_code=short_code, user=request.user)
@@ -387,6 +449,8 @@ def archive_trimmed_url(request):
     except Exception as e:
         print(f"[API ERROR]- /archive-trimmed-url - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -397,7 +461,7 @@ def archive_trimmed_url(request):
 def delete_trimmed_url(request):
     try:
         if not request.user.is_authenticated:
-                return JsonResponse({"errorMessage": "Request Forbidden."}, status=401)
+                return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
         
         data, err_response = utils.parse_json_body(request)
         if err_response:
@@ -405,7 +469,14 @@ def delete_trimmed_url(request):
 
         short_code = (data.get("shortCode") or "").strip()
         if not short_code:
-            return JsonResponse({"errorMessage": "shortCode is required."}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Invalid Form",
+                    "errorMessage": "shortCode is required."
+                },
+                status=400
+            )
 
         link = get_object_or_404(TrimmedUrl, short_code=short_code, user=request.user)
 
@@ -424,6 +495,8 @@ def delete_trimmed_url(request):
     except Exception as e:
         print(f"[API ERROR]- /delete-trimmed-url - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -437,14 +510,33 @@ def resolve_and_track_click(request, short_code: str):
 
         if not link.is_active:
             return JsonResponse(
-                {"errorMessage": "This link is inactive or archived."}, status=410
+                {
+                    "errorCode": 410,
+                    "errorTitle": "Redirection Error.",
+                    "errorMessage": "This link is deleted or archived."
+                },
+                status=410
             )
 
         if link.expires_at and timezone.now() >= link.expires_at:
-            return JsonResponse({"errorMessage": "This link has expired."}, status=410)
+            return JsonResponse(
+                {
+                    "errorCode": 410,
+                    "errorTitle": "Redirection Error.",
+                    "errorMessage": "This link has expired."
+                },
+                status=410
+            )
 
         if not utils._is_safe_redirect_url(link.original_url):
-            return JsonResponse({"errorMessage": "Unsafe destination URL."}, status=400)
+            return JsonResponse(
+                {
+                    "errorCode": 400,
+                    "errorTitle": "Unsafe URL.",
+                    "errorMessage": "Unsafe destination URL."
+                },
+                status=400
+            )
 
         today = timezone.localdate()
 
@@ -474,6 +566,8 @@ def resolve_and_track_click(request, short_code: str):
     except Exception as e:
         print(f"[API ERROR]- /resolve-and-track-click - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -484,7 +578,10 @@ def resolve_and_track_click(request, short_code: str):
 def get_user_overview(request):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden."}, status=401)
+            return JsonResponse(
+                default_response_config.UNAUTHORIZED_API_REQUEST,
+                status=403
+            )
 
         user_links = TrimmedUrl.objects.filter(user=request.user)
 
@@ -560,6 +657,8 @@ def get_user_overview(request):
     except Exception as e:
         print(f"[API ERROR]- /get-user-overview - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500,
+            "errorTitle": "Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
 
@@ -570,15 +669,15 @@ def get_user_overview(request):
 def get_user_analytics(request):
     try:
         if not request.user.is_authenticated:
-            return JsonResponse({"errorMessage": "Request Forbidden."}, status=403)
+            return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
 
         raw_days = request.GET.get("days")
         try:
             days_window = int(raw_days) if raw_days is not None and raw_days != "" else 7
         except (TypeError, ValueError):
-            return JsonResponse({"errorMessage": "Invalid days parameter!"}, status=400)
-        if days_window != 7 and days_window != 30:
-            return JsonResponse({"errorMessage": "Analytics allowed only for 7 or 30 days."}, status=400)
+            return JsonResponse({"errorCode": 400, "errorTitle":"Request Error.","errorMessage": "Invalid days parameter!"}, status=400)
+        if days_window != 7 and days_window != 30 and days_window != 60:
+            return JsonResponse({"errorCode": 400, "errorTitle":"Request Error.","errorMessage": "Analytics allowed only for 7, 30, and 60 days."}, status=400)
 
 
         today = timezone.localdate()
@@ -596,6 +695,7 @@ def get_user_analytics(request):
     except Exception as e:
         print(f"[API ERROR]- /get-user-analytics - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
+            "errorCode": 500, "errorTitle":"Internal Server Error.",
             "errorMessage": e.__str__()
         }, status=500)
     
