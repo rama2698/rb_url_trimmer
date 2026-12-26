@@ -12,15 +12,11 @@
             <div class="w-full">
                 {% comment %} profile info {% endcomment %}
                 <!-- prettier-ignore -->
-                {% include 'partials/profile-info-card.html' with overallImpressions=overall_impressions %}
+                {% include 'partials/profile-info-card.html' with overview=overview %}
 
                 {% comment %} analytics {% endcomment %}
                 <!-- prettier-ignore -->
                 {% include 'partials/profile-analytics.html' %}
-
-                {% comment %} my links {% endcomment %}
-                <!-- prettier-ignore -->
-                {% include 'partials/profile-links.html' %}
             </div>
         </div>
     </div>
