@@ -1,8 +1,99 @@
+// =====================================================
+// Helper Functions
+// =====================================================
 const API_CONFIG = {
     LINK: {
         CREATE: "/api/links/create/",
     },
 };
+
+/**
+ * get cookies by name
+ * @param {string} name - cookie name
+ */
+function getCookie(name) {
+    const match = document.cookie.match(
+        new RegExp("(^| )" + name + "=([^;]+)"),
+    );
+    return match ? decodeURIComponent(match[2]) : null;
+}
+
+/**
+ * toggle button state
+ * @param {string} btnId - button id name
+ * @param {"active" | "disable"} type
+ * @param {string} [iconClassName=fa-solid fa-circle-notch fa-spin]
+ */
+function toggleBtnState(
+    btn,
+    type,
+    iconClassName = "fa-solid fa-circle-notch fa-spin",
+) {
+    const btnEle = typeof btn === "string" ? document.getElementById(btn) : btn;
+    const iconClassEle = btnEle.getElementsByTagName("i");
+    if (iconClassEle) {
+        iconClassEle[0].className = iconClassName;
+    }
+    if (btnEle) {
+        switch (type) {
+            case "active":
+                btnEle.disabled = false;
+                break;
+            case "disable":
+                btnEle.disabled = true;
+                break;
+            default:
+                console.log("Invalid Operation Type");
+                break;
+        }
+    }
+}
+
+/**
+ * redirect page
+ */
+function redirectPage(redirectUrl) {
+    window.location.href = redirectUrl;
+}
+
+/**
+ * redirect to user links
+ */
+function redirectToUserLink(redirectUrl) {
+    paginatedKey = getLinksPageStorageKey();
+    localStorage.removeItem(paginatedKey);
+    redirectPage(redirectUrl);
+}
+
+/**
+ * Method to copy text
+ */
+async function copyToClipboard(text) {
+    try {
+        const value = String(text ?? "");
+        if (!value) return false;
+
+        let copied = false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(value);
+                copied = true;
+            } catch {
+                copied = false;
+            }
+        }
+        if (!copied) {
+            showNotification("", "Failed to copy!", "error", 2000);
+        } else {
+            showNotification("", "Copied", "success", 2000);
+        }
+    } catch (error) {
+        showNotification("Error", error.message, "error", 5000);
+    }
+}
+
+// =====================================================
 
 /**
  * Validates a values object against a field rules schema.
@@ -143,9 +234,7 @@ function showNotification(
         return;
     }
 
-    if (title) {
-        notificationTitleEle.innerText = title;
-    }
+    notificationTitleEle.innerText = title;
     notificationMsgEle.innerHTML = "";
     for (const msg of messages) {
         const p = document.createElement("p");
@@ -206,54 +295,6 @@ function handleShowNotification(messageObj) {
         );
     }
 }
-// =====================================================
-
-// =====================================================
-// Helper Functions
-// =====================================================
-
-/**
- * get cookies by name
- * @param {string} name - cookie name
- */
-function getCookie(name) {
-    const match = document.cookie.match(
-        new RegExp("(^| )" + name + "=([^;]+)"),
-    );
-    return match ? decodeURIComponent(match[2]) : null;
-}
-
-/**
- * toggle button state
- * @param {string} btnId - button id name
- * @param {"active" | "disable"} type
- * @param {string} [iconClassName=fa-solid fa-circle-notch fa-spin]
- */
-function toggleBtnState(
-    btnId,
-    type,
-    iconClassName = "fa-solid fa-circle-notch fa-spin",
-) {
-    const btnEle = document.getElementById(btnId);
-    const iconClassEle = btnEle.getElementsByTagName("i");
-    if (iconClassEle) {
-        iconClassEle[0].className = iconClassName;
-    }
-    if (btnEle) {
-        switch (type) {
-            case "active":
-                btnEle.disabled = false;
-                break;
-            case "disable":
-                btnEle.disabled = true;
-                break;
-            default:
-                console.log("Invalid Operation Type");
-                break;
-        }
-    }
-}
-
 // =====================================================
 
 // =====================================================
@@ -324,6 +365,24 @@ async function handleTrimUrlSubmit(event, formEle) {
             if (trimUrlBtnGrpEle) {
                 trimUrlBtnGrpEle.classList.remove("hidden");
                 trimUrlBtnGrpEle.classList.add("flex");
+                const buttonsGroupEles =
+                    trimUrlBtnGrpEle.getElementsByTagName("div");
+                if (buttonsGroupEles.length) {
+                    buttonsGroupEles[0].onclick = () => {
+                        toggleBtnState(buttonsGroupEles[0], "disable");
+                        copyToClipboard(parsedResponse.response.link.short_url);
+                        toggleBtnState(
+                            buttonsGroupEles[0],
+                            "active",
+                            "fa-solid fa-copy",
+                        );
+                    };
+                    buttonsGroupEles[2].onclick = () => {
+                        redirectPage(
+                            `/dashboard/dev_user/links/${parsedResponse.response.link.short_code}`,
+                        );
+                    };
+                }
             }
         }
     } catch (error) {
