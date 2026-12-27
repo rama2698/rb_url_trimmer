@@ -1,0 +1,341 @@
+const API_CONFIG = {
+    LINK: {
+        CREATE: "/api/links/create/",
+    },
+};
+
+/**
+ * Validates a values object against a field rules schema.
+ *
+ * @param {Record<string, any>} values - e.g. { first_name: "jasb", last_name: "ahsbdk" }
+ * @param {Record<string, Object>} schema - e.g. { first_name: { label: "First name", required: true, minLength: 8, maxLength: 10, regex: /^[a-zA-Z]+$/ } }
+ * @returns {{ isValid: boolean, errors: Record<string, string>, firstError: string | null }}
+ */
+function validateFields(values = {}, schema = {}) {
+    const errors = {};
+
+    for (const [field, rules = {}] of Object.entries(schema)) {
+        const label = rules.label || field.replaceAll("_", " ");
+        const rawValue = values[field];
+        const strValue = rawValue == null ? "" : String(rawValue);
+        const trimmedValue = strValue.trim();
+
+        // 1. Required check
+        if (rules.required && trimmedValue.length === 0) {
+            errors[field] = rules.requiredMessage || `${label} is required.`;
+            continue;
+        }
+
+        // Skip length/format checks if optional and empty
+        if (!rules.required && trimmedValue.length === 0) {
+            continue;
+        }
+
+        const valueToCheck = rules.trim === false ? strValue : trimmedValue;
+
+        // 2. Min length check
+        if (
+            typeof rules.minLength === "number" &&
+            valueToCheck.length < rules.minLength
+        ) {
+            errors[field] =
+                rules.minLengthMessage ||
+                `${label} must be at least ${rules.minLength} characters.`;
+            continue;
+        }
+
+        // 3. Max length check
+        if (
+            typeof rules.maxLength === "number" &&
+            valueToCheck.length > rules.maxLength
+        ) {
+            errors[field] =
+                rules.maxLengthMessage ||
+                `${label} must be at most ${rules.maxLength} characters.`;
+            continue;
+        }
+
+        // 4. Regex check (clone non-global regex safely to avoid lastIndex state bugs)
+        if (rules.regex instanceof RegExp) {
+            const flags = rules.regex.flags.replace("g", "");
+            const pattern = new RegExp(rules.regex.source, flags);
+            if (!pattern.test(valueToCheck)) {
+                errors[field] = rules.regexMessage || `Enter a valid ${label}.`;
+                continue;
+            }
+        }
+
+        // 5. Custom validator function: (value, allValues) => string | boolean | null
+        if (typeof rules.validate === "function") {
+            const customResult = rules.validate(valueToCheck, values);
+            if (typeof customResult === "string" && customResult.trim()) {
+                errors[field] = customResult;
+                continue;
+            }
+            if (customResult === false) {
+                errors[field] = rules.validateMessage || `${label} is invalid.`;
+                continue;
+            }
+        }
+    }
+
+    const errorMessages = Object.values(errors);
+    return {
+        isValid: errorMessages.length === 0,
+        errors,
+        firstError: errorMessages[0] || null,
+    };
+}
+
+// =====================================================
+// Notification
+// =====================================================
+let notificationTimer = null;
+
+/**
+ * Hide notification
+ */
+function hideNotification() {
+    const wrapper = document.getElementById("rb-notification-wrapper");
+    if (!wrapper) return;
+    clearTimeout(notificationTimer);
+    notificationTimer = null;
+    wrapper.classList.add("hidden");
+}
+
+/**
+ * Displays a floating notification banner.
+ * @param {string | string[]} message - Single message string or array of messages
+ * @param {"success" | "info" | "warning" | "error"} [notificationType="success"]
+ * @param {number} [durationMs=4000] - Auto-dismiss delay in ms (0 = keep open until closed)
+ */
+function showNotification(
+    title = "",
+    message = [],
+    notificationType = "success",
+    durationMs = 4000,
+) {
+    const notificationWrapperEle = document.getElementById(
+        "rb-notification-wrapper",
+    );
+    const notificationCardEle = document.getElementById("rb-notification-card");
+    const notificationIconEle = document.getElementById("rb-notification-icon");
+    const notificationTitleEle = document.getElementById(
+        "rb-notification-title",
+    );
+    const notificationMsgEle = document.getElementById(
+        "rb-notification-message",
+    );
+    if (
+        !notificationWrapperEle ||
+        !notificationCardEle ||
+        !notificationIconEle ||
+        !notificationTitleEle ||
+        !notificationMsgEle
+    )
+        return;
+    const messages = (Array.isArray(message) ? message : [message])
+        .map((item) => (item == null ? "" : String(item).trim()))
+        .filter(Boolean);
+
+    if (messages.length === 0) {
+        hideNotification();
+        return;
+    }
+
+    if (title) {
+        notificationTitleEle.innerText = title;
+    }
+    notificationMsgEle.innerHTML = "";
+    for (const msg of messages) {
+        const p = document.createElement("p");
+        p.textContent = msg;
+        notificationMsgEle.appendChild(p);
+    }
+
+    notificationCardEle.classList.remove(
+        "rb-notify-success",
+        "rb-notify-error",
+        "rb-notify-warning",
+        "rb-notify-info",
+    );
+    switch (notificationType) {
+        case "success":
+            notificationIconEle.innerHTML = `<i class="fa-solid fa-circle-check"></i>`;
+            notificationCardEle.classList.add("rb-notify-success");
+            break;
+        case "error":
+            notificationIconEle.innerHTML = `<i class="fa-solid fa-circle-xmark"></i>`;
+            notificationCardEle.classList.add("rb-notify-error");
+            break;
+        case "warning":
+            notificationIconEle.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i>`;
+            notificationCardEle.classList.add("rb-notify-warning");
+            break;
+        default:
+            notificationIconEle.innerHTML = `<i class="fa-solid fa-circle-info"></i>`;
+            notificationCardEle.classList.add("rb-notify-info");
+            break;
+    }
+
+    notificationWrapperEle.classList.remove("hidden");
+    clearTimeout(notificationTimer);
+    if (durationMs > 0) {
+        notificationTimer = setTimeout(hideNotification, durationMs);
+    }
+}
+
+/**
+ * handle show notification either success or erro
+ * @param messageObj - messageObj either errorMessage/successMessage
+ */
+function handleShowNotification(messageObj) {
+    if (messageObj.errorMessage) {
+        showNotification(
+            messageObj.errorTitle,
+            messageObj.errorMessage.split(";"),
+            "error",
+            5000,
+        );
+    } else {
+        showNotification(
+            messageObj.successTitle,
+            messageObj.successMessage,
+            "success",
+            5000,
+        );
+    }
+}
+// =====================================================
+
+// =====================================================
+// Helper Functions
+// =====================================================
+
+/**
+ * get cookies by name
+ * @param {string} name - cookie name
+ */
+function getCookie(name) {
+    const match = document.cookie.match(
+        new RegExp("(^| )" + name + "=([^;]+)"),
+    );
+    return match ? decodeURIComponent(match[2]) : null;
+}
+
+/**
+ * toggle button state
+ * @param {string} btnId - button id name
+ * @param {"active" | "disable"} type
+ * @param {string} [iconClassName=fa-solid fa-circle-notch fa-spin]
+ */
+function toggleBtnState(
+    btnId,
+    type,
+    iconClassName = "fa-solid fa-circle-notch fa-spin",
+) {
+    const btnEle = document.getElementById(btnId);
+    const iconClassEle = btnEle.getElementsByTagName("i");
+    if (iconClassEle) {
+        iconClassEle[0].className = iconClassName;
+    }
+    if (btnEle) {
+        switch (type) {
+            case "active":
+                btnEle.disabled = false;
+                break;
+            case "disable":
+                btnEle.disabled = true;
+                break;
+            default:
+                console.log("Invalid Operation Type");
+                break;
+        }
+    }
+}
+
+// =====================================================
+
+// =====================================================
+// Trim Url Functions
+// =====================================================
+
+// validation object
+const TRIM_URL_VALIDATORS = {
+    url: {
+        label: "URL",
+        required: true,
+        regex: /^https:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&//=]*)$/,
+    },
+};
+// btn object
+const TRIM_URL_SUBMIT_BTN = {
+    ID: "rb-trim-url-btn-submit",
+    ICON_CLASS: "fa-solid fa-scissors",
+    LOADING_ICON_CLASS: "fa-solid fa-circle-notch fa-spin",
+};
+
+/**
+ * trim url creation method
+ * @params Event
+ * @params Form Element
+ */
+async function handleTrimUrlSubmit(event, formEle) {
+    try {
+        event.preventDefault();
+        toggleBtnState(
+            TRIM_URL_SUBMIT_BTN.ID,
+            "disable",
+            TRIM_URL_SUBMIT_BTN.LOADING_ICON_CLASS,
+        );
+        const targetForm = formEle || event.currentTarget;
+        const formData = getValuesFromFormEle(targetForm);
+
+        const payload = {
+            url: formData.url ?? "",
+        };
+
+        const errors = validateFields(payload, TRIM_URL_VALIDATORS);
+        if (!errors.isValid) {
+            const errorMessages = Object.values(errors.errors);
+            showNotification("Form Errors", errorMessages, "error", 5000);
+            return;
+        }
+
+        const response = await fetch(API_CONFIG.LINK.CREATE, {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "X-CSRFToken": getCookie("csrftoken"),
+            },
+            body: JSON.stringify(payload),
+        });
+        const parsedResponse = await response.json();
+        handleShowNotification(parsedResponse);
+
+        if (parsedResponse.response.link) {
+            const trimUrlEle = document.getElementById("rb-trim-url-output");
+            const trimUrlBtnGrpEle = document.getElementById(
+                "rb-trim-url-btn-group",
+            );
+            if (trimUrlEle) {
+                trimUrlEle.innerText = parsedResponse.response.link.short_url;
+            }
+            if (trimUrlBtnGrpEle) {
+                trimUrlBtnGrpEle.classList.remove("hidden");
+                trimUrlBtnGrpEle.classList.add("flex");
+            }
+        }
+    } catch (error) {
+        console.log(`[Error in handleTrimUrlSubmit] - ${error}`);
+        showNotification("Internal Error", error.message, "error", 5000);
+    } finally {
+        toggleBtnState(
+            TRIM_URL_SUBMIT_BTN.ID,
+            "active",
+            TRIM_URL_SUBMIT_BTN.ICON_CLASS,
+        );
+    }
+}
+
+// =====================================================

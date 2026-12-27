@@ -36,7 +36,7 @@
                         <i class="fa-solid fa-link"></i>
                     </div>
                     <input
-                        name="longUrl"
+                        name="url"
                         class="bg-[#0b0d14] rb-border p-[10px] w-full rounded-r-md"
                         id="rb-trim-url-input"
                         type="text"
@@ -45,6 +45,7 @@
                     />
                 </div>
                 <button
+                    id="rb-trim-url-btn-submit"
                     class="rb-button-container"
                     style="
                         --btn-font-size: 12px;
@@ -66,15 +67,21 @@
                 </button>
             </form>
             <div
-                class="mt-[30px] w-full rb-bg-glass rb-border py-[10px] px-[25px] rounded-xl w-[80%] flex flex-col md:flex-row justify-between items-center gap-4"
+                class="mt-[30px] w-full min-h-[49px] rb-bg-glass rb-border py-[10px] px-[25px] rounded-xl w-[80%] flex flex-col md:flex-row justify-between items-center gap-4"
             >
                 <div
                     class="flex-1 flex items-center text-[12px] font-bold gap-[5px]"
                 >
                     <div>Trimmed URL:</div>
-                    <div id="rb-trim-url-output" class="text-[#f1424d]"></div>
+                    <div
+                        id="rb-trim-url-output"
+                        class="text-[#f1424d] break-all flex-1"
+                    ></div>
                 </div>
-                <div class="flex items-center gap-4">
+                <div
+                    id="rb-trim-url-btn-group"
+                    class="hidden flex items-center gap-4"
+                >
                     <div
                         class="rb-button-container flex"
                         style="
