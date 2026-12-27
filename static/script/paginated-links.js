@@ -106,6 +106,169 @@ window.addEventListener("pageshow", (event) => {
     loadPaginatedLinks({ username, page: savedPage });
 });
 
+async function handleActiveArchiveLinkState(
+    btnEle,
+    shortCode,
+    toActive,
+    fallbackMethod = null,
+) {
+    try {
+        const dialogEle = document.getElementById("confirmDialog");
+        dialogEle.close();
+        toggleBtnState(btnEle, "disable");
+        const payload = {
+            shortCode: shortCode,
+            toActive: toActive,
+        };
+        const response = await apiRequest(
+            API_CONFIG.LINK.TOGGLE_ACTIVE_ARCHIVE_STATE,
+            {
+                method: "POST",
+                body: JSON.stringify(payload),
+            },
+        );
+
+        if (response.errorMessage) {
+            showNotification(
+                response.errorTitle ?? "Error",
+                response.errorMessage,
+                "error",
+                4000,
+            );
+            return;
+        }
+        showNotification(
+            response.successTitle ?? "Success",
+            response.successMessage,
+            "success",
+            4000,
+        );
+        if (fallbackMethod) {
+            fallbackMethod();
+        }
+    } catch (error) {
+        console.error(`[Error in handleActiveArchiveLinkState] - ${error}`);
+        showNotification("", error.message, "error", 4000);
+    } finally {
+        toggleBtnState(
+            btnEle,
+            "active",
+            `fa-solid ${toActive ? "fa-circle-check" : "fa-ban"}`,
+        );
+    }
+}
+async function handleConfirmActiveArchiveLinkState(
+    btnEle,
+    shortCode,
+    originalUrl,
+    toActive,
+    fallbackMethod = null,
+) {
+    try {
+        const dialogEle = document.getElementById("confirmDialog");
+
+        const dialogIconEle = document.getElementById("rb-popup-icon");
+        const dialogTitleEle = document.getElementById("rb-popup-title");
+        const dialogMsgEle = document.getElementById("rb-popup-message");
+        const dialogConfirmBtnEle = document.getElementById(
+            "rb-popup-confirm-btn",
+        );
+
+        const iconClass = toActive
+            ? '<i class="fa-solid fa-circle-check"></i>'
+            : '<i class="fa-solid fa-ban"></i>';
+        dialogIconEle.innerHTML = iconClass;
+
+        const title = toActive ? "Confirm Activate?" : "Confirm Archive?";
+        dialogTitleEle.innerHTML = title;
+
+        dialogMsgEle.innerHTML = `Are you sure you want to ${toActive ? "Activate" : "Archive"} <b class="text-[#f43f5e]">${shortCode}</b>!<br/>${originalUrl}`;
+        dialogConfirmBtnEle.onclick = () =>
+            handleActiveArchiveLinkState(
+                btnEle,
+                shortCode,
+                toActive,
+                fallbackMethod,
+            );
+
+        dialogEle.showModal();
+    } catch (error) {
+        console.error(
+            `[Error in handleConfirmActiveArchiveLinkState] - ${error}`,
+        );
+        showNotification("", error.message, "error", 4000);
+    }
+}
+
+async function handleDeleteLink(btnEle, shortCode) {
+    try {
+        const dialogEle = document.getElementById("confirmDialog");
+        dialogEle.close();
+        btnEle.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+        const data = await apiRequest("/api/links/delete/", {
+            method: "POST",
+            body: { shortCode: shortCode },
+        });
+
+        if (data.errorMessage) {
+            showNotification(
+                data.errorTitle ?? "",
+                data.errorMessage,
+                "error",
+                2000,
+            );
+        } else {
+            showNotification(
+                data.successTitle ?? "",
+                data.message,
+                "success",
+                1800,
+            );
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+    } catch (error) {
+        console.log(error);
+        showNotification(error.message, "error", 2000);
+    } finally {
+        btnEle.innerHTML = '<i class="fa-solid fa-trash"></i>';
+    }
+}
+
+function handleConfirmDeleteLink(btnEle, shortCode, originalUrl = "") {
+    try {
+        const dialogEle = document.getElementById("confirmDialog");
+        const dialogIconEle = document.getElementById("rb-popup-icon");
+        const dialogTitleEle = document.getElementById("rb-popup-title");
+        const dialogMsgEle = document.getElementById("rb-popup-message");
+        const dialogConfirmBtnEle = document.getElementById(
+            "rb-popup-confirm-btn",
+        );
+
+        dialogIconEle.innerHTML = ' <i class="fa-solid fa-trash"></i>';
+        dialogTitleEle.innerHTML = "Confirm Delete?";
+        dialogMsgEle.innerHTML = `Are you sure you want to delete <b class="text-[#f43f5e]">${shortCode}</b>!<br/>${originalUrl}`;
+        dialogConfirmBtnEle.onclick = () => handleDeleteLink(btnEle, shortCode);
+
+        dialogEle.showModal();
+    } catch (error) {
+        console.log(error);
+        showNotification(error.message, "error", 2000);
+    }
+}
+
+async function handleDeleteAction(btn) {
+    try {
+        const shortCode = btn.dataset.shortCode;
+        const originalUrl = btn.dataset.originalUrl;
+        handleConfirmDeleteLink(btn, shortCode, originalUrl);
+    } catch (error) {
+        console.log(`[Error in handleDeleteAction] - ${error.message}`);
+        showNotification("Error", error.message, "error", 4000);
+    }
+}
+
 (() => {
     const ACTION_BTN_STYLE_FILL = [
         "--btn-font-size: 11px",
@@ -241,6 +404,7 @@ window.addEventListener("pageshow", (event) => {
         const commonAttrs = {
             "short-code": link.short_code,
             "short-url": link.short_url,
+            "original-url": link.original_url,
             "to-active": String(nextToActive),
         };
 
@@ -262,7 +426,7 @@ window.addEventListener("pageshow", (event) => {
                 iconClass: "fa-trash",
                 label: "Delete",
                 action: "delete",
-                attrs: { "short-code": link.short_code },
+                attrs: commonAttrs,
                 extraClass: "text-rose-400 hover:text-rose-300",
             }),
             viewLinkHtml({ detailUrl, label: "View" }),
@@ -293,38 +457,20 @@ window.addEventListener("pageshow", (event) => {
         return card;
     }
 
-    async function handleDeleteAction(btn, card) {
-        // TODO: Add confirm dialog + delete API call and list refresh
-    }
-
-    async function handleArchiveAction(btn, card) {
+    async function handleActiveArchiveAction(btn) {
         const shortCode = btn.dataset.shortCode;
+        const originalUrl = btn.dataset.originalUrl;
         const toActive = btn.dataset.toActive === "true";
-        if (!shortCode) return;
-
-        const actionBtns = card.querySelectorAll(
-            '[data-action="toggle-archive"]',
-        );
-        actionBtns.forEach((el) => {
-            el.disabled = true;
-        });
-
-        try {
-            if (typeof window.toggleLinkActiveState === "function") {
-                await window.toggleLinkActiveState(btn, shortCode, toActive);
-            } else {
-                await apiRequest("/api/links/toggle-state/", {
-                    method: "POST",
-                    body: { shortCode, toActive },
-                });
-            }
-
+        if (!shortCode) {
+            showNotification("", "No short code found.", "error", 4000);
+            return;
+        }
+        function fallbackMethod() {
             currentListState.links = currentListState.links.map((item) =>
                 item.short_code === shortCode
                     ? { ...item, is_active: toActive }
                     : item,
             );
-
             renderLinksIntoContainer(
                 currentListState.containerId,
                 currentListState.links,
@@ -334,17 +480,14 @@ window.addEventListener("pageshow", (event) => {
                     pageSize: currentListState.pageSize,
                 },
             );
-
-            if (typeof window.refreshDashboard === "function") {
-                window.refreshDashboard();
-            }
-        } catch (err) {
-            console.error("Failed to toggle link state:", err);
-        } finally {
-            actionBtns.forEach((el) => {
-                el.disabled = false;
-            });
         }
+        handleConfirmActiveArchiveLinkState(
+            btn,
+            shortCode,
+            originalUrl,
+            toActive,
+            fallbackMethod,
+        );
     }
 
     function bindContainerActions(container) {
@@ -374,9 +517,9 @@ window.addEventListener("pageshow", (event) => {
                     await window.copyToClipboard(text, btn);
                 }
             } else if (action === "toggle-archive") {
-                await handleArchiveAction(btn, card);
+                handleActiveArchiveAction(btn);
             } else if (action === "delete") {
-                await handleDeleteAction(btn, card);
+                handleDeleteAction(btn);
             }
         });
     }
