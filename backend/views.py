@@ -43,7 +43,7 @@ def login_user(request):
 
         login(request, user)
         request.session.set_expiry(86400)
-        return JsonResponse({"message": "User logged in successfully."})
+        return JsonResponse({"successTitle": "User Authentication", "successMessage": "User logged in successfully."})
     except Exception as e:
         print(f"[API ERROR]- /login - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
@@ -110,7 +110,7 @@ def register_user(request):
         login(request, user)
         request.session.set_expiry(86400)
         return JsonResponse(
-            {"message": "User account created Successfully."}, status=201
+            {"successTitle": "User Registration", "successMessage": "User account created Successfully."}, status=201
         )
     except Exception as e:
         print(f"[API ERROR]- /register - {type(e).__name__} : {e.__str__()}")
@@ -127,7 +127,7 @@ def register_user(request):
 def logout_user(request):
     try:
         logout(request)
-        return JsonResponse({"message": "User logged out successfully."})
+        return JsonResponse({"successTitle": "User Logout", "successMessage": "User logged out successfully."})
     except Exception as e:
         print(f"[API ERROR]- /logout - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
@@ -236,7 +236,11 @@ def get_user_links(request):
             "previousPage": current_page - 1 if has_previous else None,
         }
 
-        return JsonResponse(response_payload)
+        return JsonResponse({
+            "successTitle": "User Links",
+            "successMessage": "User links fetched successfully",
+            "response": response_payload
+        })
     except Exception as e:
         print(f"[API ERROR]- /get-user-links - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
@@ -308,20 +312,23 @@ def get_user_link_details(request, short_code):
             })
 
         return JsonResponse({
-            "short_code": link_obj_response.short_code,
-            "short_url": utils.build_url(
-                request, f"/ut/{link_obj_response.short_code}"
-            ),
-            "original_url": link_obj_response.original_url,
-            "is_active": link_obj_response.is_active,
-            "created_at": date_utils.format_readable_datetime(
-                link_obj_response.created_at.isoformat()
-            ),
-            "total_clicks_count": link_obj_response.clicks,
-            "peak_clicks": peak_clicks,
-            "last_30_days_clicks_count": sum(item["value"] for item in analytics_30d),
-            "impressions": analytics_30d,
-            
+            "successTitle": "Link Details",
+            "successMessage": f"Link Details fetched successfully for {short_code}",
+            "response": {
+                "short_code": link_obj_response.short_code,
+                "short_url": utils.build_url(
+                    request, f"/ut/{link_obj_response.short_code}"
+                ),
+                "original_url": link_obj_response.original_url,
+                "is_active": link_obj_response.is_active,
+                "created_at": date_utils.format_readable_datetime(
+                    link_obj_response.created_at.isoformat()
+                ),
+                "total_clicks_count": link_obj_response.clicks,
+                "peak_clicks": peak_clicks,
+                "last_30_days_clicks_count": sum(item["value"] for item in analytics_30d),
+                "impressions": analytics_30d,
+            }
         })
     except Exception as e:
         print(f"[ERROR get_user_link_details] - {type(e).__name__} : {e.__str__()}")
@@ -369,6 +376,20 @@ def create_trim_url(request):
             )
 
         try:
+            isExists = TrimmedUrl.objects.filter(user=request.user, original_url=normalized_url, is_deleted=False).first()
+            if isExists:
+                return JsonResponse({
+                    "successTitle": "Already Exists",
+                    "successMessage": "Requested URL already created.",
+                    "response": {
+                        "link": {
+                            "short_code": isExists.short_code,
+                            "short_url": utils.build_url(request, f"/ut/{isExists.short_code}/"),
+                            "original_url": isExists.original_url,
+                            "is_active": isExists.is_active,
+                        }
+                    },
+                })
             trimmed = TrimmedUrl.objects.create(
                 user=request.user,
                 original_url=normalized_url,
@@ -384,18 +405,18 @@ def create_trim_url(request):
                 status=409,
             )
 
-        short_url = request.build_absolute_uri(f"/ut/{trimmed.short_code}/")
-
         return JsonResponse(
             {
-                "message": f"Successfully created trimmed URL for '{trimmed.original_url}'",
-                "link": {
-                    "id": trimmed.id,
-                    "short_code": trimmed.short_code,
-                    "short_url": short_url,
-                    "original_url": trimmed.original_url,
-                    "is_active": trimmed.is_active,
-                },
+                "successTitle": "Create Link",
+                "successMessage": f"Successfully created trimmed URL for '{trimmed.original_url}'",
+                "response": {
+                    "link": {
+                        "short_code": trimmed.short_code,
+                        "short_url": utils.build_url(request, f"/ut/{trimmed.short_code}/"),
+                        "original_url": trimmed.original_url,
+                        "is_active": trimmed.is_active,
+                    },
+                }
             },
             status=201,
         )
@@ -444,7 +465,8 @@ def archive_trimmed_url(request):
         link.save(update_fields=["is_active", "archive_at", "updated_at", "is_deleted", "deleted_at"])
 
         return JsonResponse({
-            "message": f"Successfully marked {short_code} as {'active' if to_active else 'archived'}",
+            "successTitle": "Activate Link" if to_active else "Archive Link",
+            "successMessage": f"Successfully marked {short_code} as {'active' if to_active else 'archived'}",
         })
     except Exception as e:
         print(f"[API ERROR]- /archive-trimmed-url - {type(e).__name__} : {e.__str__()}")
@@ -461,7 +483,7 @@ def archive_trimmed_url(request):
 def delete_trimmed_url(request):
     try:
         if not request.user.is_authenticated:
-                return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
+            return JsonResponse(default_response_config.UNAUTHORIZED_API_REQUEST, status=403)
         
         data, err_response = utils.parse_json_body(request)
         if err_response:
@@ -490,7 +512,8 @@ def delete_trimmed_url(request):
         link.save(update_fields=["is_active", "archive_at", "updated_at", "is_deleted", "deleted_at"])
         
         return JsonResponse({
-            "message": f"Successfully deleted {short_code}",
+            "successTitle": "Delete Link",
+            "successMessage": f"Successfully deleted {short_code}",
         })
     except Exception as e:
         print(f"[API ERROR]- /delete-trimmed-url - {type(e).__name__} : {e.__str__()}")
@@ -647,12 +670,16 @@ def get_user_overview(request):
             }
 
         return JsonResponse({
-            "total_links_count": summary["total_links_count"] or 0,
-            "active_links_count": summary["active_links_count"] or 0,
-            "archived_links_count": summary["archived_links_count"] or 0,
-            "deleted_links_count": summary["deleted_links_count"] or 0,
-            "total_clicks_count": summary["total_clicks_count"] or 0,
-            "top_link": top_link,
+            "successTitle": "User Overview",
+            "successMessage": "User overview fetched successfully.",
+            "response": {
+                "total_links_count": summary["total_links_count"] or 0,
+                "active_links_count": summary["active_links_count"] or 0,
+                "archived_links_count": summary["archived_links_count"] or 0,
+                "deleted_links_count": summary["deleted_links_count"] or 0,
+                "total_clicks_count": summary["total_clicks_count"] or 0,
+                "top_link": top_link,
+            }
         })
     except Exception as e:
         print(f"[API ERROR]- /get-user-overview - {type(e).__name__} : {e.__str__()}")
@@ -689,9 +716,11 @@ def get_user_analytics(request):
             request.user, user_links_qs, today, start_date, days_window, basepath
         )
 
-        return JsonResponse(
-            link_impressions
-        )
+        return JsonResponse({
+            "successTitle": f"Link Analytics ({days_window} Days)",
+            "successMessage": f"User link analytics fetched successfully for {days_window} days.",
+            "response": link_impressions
+        })
     except Exception as e:
         print(f"[API ERROR]- /get-user-analytics - {type(e).__name__} : {e.__str__()}")
         return JsonResponse({
