@@ -106,6 +106,12 @@ window.addEventListener("pageshow", (event) => {
     loadPaginatedLinks({ username, page: savedPage });
 });
 
+/*
+=====================================
+Handles link status change
+direct API
+=====================================
+*/
 async function handleActiveArchiveLinkState(
     btnEle,
     shortCode,
@@ -157,6 +163,13 @@ async function handleActiveArchiveLinkState(
         );
     }
 }
+
+/*
+=====================================
+Handles link status change
+via dialog box
+=====================================
+*/
 async function handleConfirmActiveArchiveLinkState(
     btnEle,
     shortCode,
@@ -196,10 +209,16 @@ async function handleConfirmActiveArchiveLinkState(
         console.error(
             `[Error in handleConfirmActiveArchiveLinkState] - ${error}`,
         );
-        showNotification("", error.message, "error", 4000);
+        showNotification("Error", error.message, "error", 4000);
     }
 }
 
+/*
+=====================================
+Handles link delete
+direct API
+=====================================
+*/
 async function handleDeleteLink(btnEle, shortCode) {
     try {
         const dialogEle = document.getElementById("confirmDialog");
@@ -220,9 +239,9 @@ async function handleDeleteLink(btnEle, shortCode) {
         } else {
             showNotification(
                 data.successTitle ?? "",
-                data.message,
+                data.successMessage,
                 "success",
-                1800,
+                4000,
             );
             setTimeout(() => {
                 window.location.reload();
@@ -230,12 +249,18 @@ async function handleDeleteLink(btnEle, shortCode) {
         }
     } catch (error) {
         console.log(error);
-        showNotification(error.message, "error", 2000);
+        showNotification("Error", error.message, "error", 4000);
     } finally {
         btnEle.innerHTML = '<i class="fa-solid fa-trash"></i>';
     }
 }
 
+/*
+=====================================
+Handles link delete
+via confirm popup
+=====================================
+*/
 function handleConfirmDeleteLink(btnEle, shortCode, originalUrl = "") {
     try {
         const dialogEle = document.getElementById("confirmDialog");
@@ -258,6 +283,12 @@ function handleConfirmDeleteLink(btnEle, shortCode, originalUrl = "") {
     }
 }
 
+/*
+=====================================
+Handles link delete
+trigger point
+=====================================
+*/
 async function handleDeleteAction(btn) {
     try {
         const shortCode = btn.dataset.shortCode;
