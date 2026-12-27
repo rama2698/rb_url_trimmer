@@ -4,6 +4,7 @@
 const API_CONFIG = {
     LINK: {
         CREATE: "/api/links/create/",
+        TOGGLE_ACTIVE_ARCHIVE_STATE: "/api/links/archive-trimmed-url",
     },
 };
 
@@ -16,6 +17,95 @@ function getCookie(name) {
         new RegExp("(^| )" + name + "=([^;]+)"),
     );
     return match ? decodeURIComponent(match[2]) : null;
+}
+/*
+method to close dialog box
+*/
+function closeConfirmModal() {
+    const dialogEle = document.getElementById("confirmDialog");
+    if (dialogEle) {
+        dialogEle.close();
+    }
+}
+
+/**
+ * common method for api request
+ * @param {string} url - api url
+ * @params {} options - request options
+ */
+async function apiRequest(url, options = {}) {
+    const {
+        method = "GET",
+        body = null,
+        params = null,
+        headers = {},
+        signal = null,
+    } = options;
+
+    let targetUrl = url;
+    if (params && typeof params === "object") {
+        const searchParams = new URLSearchParams();
+        Object.entries(params).forEach(([key, value]) => {
+            if (value !== undefined && value !== null && value !== "") {
+                searchParams.set(key, String(value));
+            }
+        });
+        const queryString = searchParams.toString();
+        if (queryString) {
+            targetUrl += targetUrl.includes("?")
+                ? `&${queryString}`
+                : `?${queryString}`;
+        }
+    }
+
+    const upperMethod = method.toUpperCase();
+    const requestHeaders = {
+        Accept: "application/json",
+        ...headers,
+    };
+
+    if (upperMethod !== "GET" && upperMethod !== "HEAD") {
+        const csrfToken = getCookie("csrftoken");
+        if (csrfToken && !requestHeaders["X-CSRFToken"]) {
+            requestHeaders["X-CSRFToken"] = csrfToken;
+        }
+    }
+
+    const config = {
+        method: upperMethod,
+        credentials: "same-origin",
+        headers: requestHeaders,
+        signal,
+    };
+
+    if (body !== null && body !== undefined) {
+        config.body = typeof body === "string" ? body : JSON.stringify(body);
+        if (!requestHeaders["Content-Type"]) {
+            requestHeaders["Content-Type"] = "application/json";
+        }
+    }
+
+    const response = await fetch(targetUrl, config);
+
+    let data = null;
+    try {
+        data = await response.json();
+    } catch {
+        data = null;
+    }
+
+    if (!response.ok) {
+        const error = new Error(
+            data?.errorMessage ||
+                data?.error ||
+                `Request failed with status ${response.status}`,
+        );
+        error.status = response.status;
+        error.data = data;
+        throw error;
+    }
+
+    return data;
 }
 
 /**
@@ -229,7 +319,8 @@ function showNotification(
         .map((item) => (item == null ? "" : String(item).trim()))
         .filter(Boolean);
 
-    if (messages.length === 0) {
+    if (messages.length === 0 && !title) {
+        console.log("[NOTIFICATION} - No Title or Message to Show.");
         hideNotification();
         return;
     }
