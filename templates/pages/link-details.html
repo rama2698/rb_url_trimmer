@@ -104,7 +104,7 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-3 mt-3 md:mt-0">
-                        <div
+                        <button
                             class="rb-button-container"
                             style="
                                 --btn-font-size: 11px;
@@ -127,8 +127,38 @@
                             title="Copy Trimmed URL"
                         >
                             <i class="fa-solid fa-copy"></i> Copy
-                        </div>
-                        <div
+                        </button>
+                        <button
+                            class="rb-button-container"
+                            style="
+                                --btn-font-size: 11px;
+                                --btn-border-radius: 6px;
+                                --btn-padding: 5px;
+                                --btn-bg-color: #393939;
+                                --btn-text-color: #cbd5e1;
+                                --btn-hover-border: 1px solid
+                                    rgba(245, 158, 11, 0.25);
+                                --btn-hover-bg-color: #393939;
+                                --btn-hover-text-color: #cbd5e1;
+                                --btn-hover-scale: 1.1;
+                                --btn-active-bg-color: #393939;
+                                --btn-active-text-color: #cbd5e1;
+                            "
+                            onclick="handleConfirmActiveArchiveLinkState(this, '{{short_code}}', '{{original_url}}', {% if is_active %}false{% else %}true{% endif %})"
+                            title="{%if overview.top_link.is_active%}Mark Archive{%else%}Mark Active{%endif%}"
+                        >
+                            <!-- prettier-ignore -->
+                            {% if is_active %}
+                            <i class="fa-solid fa-ban"></i>
+                            Archive
+                            <!-- prettier-ignore -->
+                            {% else %}
+                            <i class="fa-solid fa-circle-check"></i>
+                            Activate
+                            <!-- prettier-ignore -->
+                            {% endif %}
+                        </button>
+                        <button
                             class="rb-button-container"
                             style="
                                 --btn-font-size: 11px;
@@ -149,8 +179,8 @@
                         >
                             <i class="fa-solid fa-qrcode"></i>
                             Generate QR
-                        </div>
-                        <div
+                        </button>
+                        <button
                             class="rb-button-container"
                             style="
                                 --btn-font-size: 11px;
@@ -166,42 +196,14 @@
                                 --btn-active-bg-color: #393939;
                                 --btn-active-text-color: #cbd5e1;
                             "
-                            onclick="toggleLinkActiveState(this, '{{overview.top_link.short_code}}', {% if overview.top_link.is_active %}false{% else %}true{% endif %})"
-                            title="{%if overview.top_link.is_active%}Mark Archive{%else%}Mark Active{%endif%}"
-                        >
-                            <!-- prettier-ignore -->
-                            {% if overview.top_link.is_active %}
-                            <i class="fa-solid fa-ban"></i>
-                            Archive
-                            <!-- prettier-ignore -->
-                            {% else %}
-                            <i class="fa-solid fa-circle-check"></i>
-                            Active
-                            <!-- prettier-ignore -->
-                            {% endif %}
-                        </div>
-                        <div
-                            class="rb-button-container"
-                            style="
-                                --btn-font-size: 11px;
-                                --btn-border-radius: 6px;
-                                --btn-padding: 5px;
-                                --btn-bg-color: #393939;
-                                --btn-text-color: #cbd5e1;
-                                --btn-hover-border: 1px solid
-                                    rgba(245, 158, 11, 0.25);
-                                --btn-hover-bg-color: #393939;
-                                --btn-hover-text-color: #cbd5e1;
-                                --btn-hover-scale: 1.1;
-                                --btn-active-bg-color: #393939;
-                                --btn-active-text-color: #cbd5e1;
-                            "
-                            onclick="confirmDeleteLink(this, '{{overview.top_link.short_code}}')"
+                            data-short-code="{{short_code}}"
+                            data-original-url="{{original_url}}"
+                            onclick="handleDeleteAction(this, ()=> {setTimeout(() => redirectPage('/dashboard/{{request.user}}/links'), 2000)})"
                             title="Delete Link"
                         >
                             <i class="fa-solid fa-trash"></i>
                             Delete
-                        </div>
+                        </button>
                     </div>
                 </div>
                 <div class="rb-border-t mt-4 pt-3">
