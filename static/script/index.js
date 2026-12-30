@@ -5,6 +5,7 @@ const API_CONFIG = {
     LINK: {
         CREATE: "/api/links/create/",
         TOGGLE_ACTIVE_ARCHIVE_STATE: "/api/links/archive-trimmed-url",
+        ALL_USER_LINKS: "/api/links/get/user-links/all/",
     },
 };
 
@@ -485,6 +486,87 @@ async function handleTrimUrlSubmit(event, formEle) {
             "active",
             TRIM_URL_SUBMIT_BTN.ICON_CLASS,
         );
+    }
+}
+
+// =====================================================
+
+// =====================================================
+// export csv
+// =====================================================
+function escapeCsvCell(value) {
+    const str = String(value ?? "");
+    // Prevent CSV formula injection in Excel/Sheets
+    const safe = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return `"${safe.replace(/"/g, '""')}"`;
+}
+
+function buildLinksCsv(links = []) {
+    const headers = [
+        "Short Code",
+        "Short URL",
+        "Original URL",
+        "Total Clicks",
+        "State",
+        "Created At",
+    ];
+
+    const rows = links.map((link) => [
+        link.short_code,
+        link.short_url,
+        link.original_url,
+        link.clicks ?? 0,
+        link.state,
+        link.created_at ?? "",
+    ]);
+
+    return [headers, ...rows]
+        .map((row) => row.map(escapeCsvCell).join(","))
+        .join("\r\n");
+}
+
+function downloadCsv(csvText, filename = "trimmed-links.csv") {
+    // UTF-8 BOM so Excel renders non-ASCII characters properly
+    const blob = new Blob(["\uFEFF" + csvText], {
+        type: "text/csv;charset=utf-8;",
+    });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportUserLinksCsv(btnEle, username = "links") {
+    try {
+        toggleBtnState(btnEle, "disable");
+        const apiResponse = await apiRequest(API_CONFIG.LINK.ALL_USER_LINKS);
+        if (apiResponse.errorMessage) {
+            showNotification(
+                apiResponse.errorTitle,
+                apiResponse.errorMessage,
+                "error",
+                4000,
+            );
+            return;
+        }
+        const links = apiResponse.response.links ?? [];
+        if (!links.length) {
+            showNotification("No Links To Export.", "", "warning", 4000);
+            return;
+        }
+        const csv = buildLinksCsv(links);
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadCsv(csv, `url-trimmer-${username}-links-${stamp}.csv`);
+    } catch (error) {
+        console.log(error);
+    } finally {
+        toggleBtnState(btnEle, "active", "fa-solid fa-download");
     }
 }
 

@@ -33,7 +33,7 @@
                 </div>
             </div>
             <div
-                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#f6ea4c]"
+                class="bg-[#101828] p-2 md:p-3 rounded-md border border-[#949495] font-bold text-[#f59e0c]"
             >
                 <div class="text-[10px]">Archived Links</div>
                 <div
@@ -151,7 +151,7 @@
                         --btn-active-text-color: #fff;
                         height: 35px;
                     "
-                    onclick="exportUserLinksCsv()"
+                    onclick="exportUserLinksCsv(this, '{{request.user}}')"
                 >
                     <i class="fa-solid fa-download"></i>
                     Export CSV
@@ -203,7 +203,7 @@
                 </div>
             </div>
             <div
-                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#f6ea4c]"
+                class="bg-[#101828] p-3 rounded-md border border-[#949495] font-bold text-[#f59e0c]"
             >
                 <div class="text-[12px]">Archived Links</div>
                 <div
@@ -318,58 +318,7 @@
                     >
                         <i class="fa-solid fa-copy"></i> Copy
                     </div>
-                    <div
-                        class="rb-button-container"
-                        style="
-                            --btn-font-size: 11px;
-                            --btn-border-radius: 6px;
-                            --btn-padding: 5px;
-                            --btn-bg-color: #393939;
-                            --btn-text-color: #cbd5e1;
-                            --btn-hover-border: 1px solid
-                                rgba(245, 158, 11, 0.25);
-                            --btn-hover-bg-color: #393939;
-                            --btn-hover-text-color: #cbd5e1;
-                            --btn-hover-scale: 1.1;
-                            --btn-active-bg-color: #393939;
-                            --btn-active-text-color: #cbd5e1;
-                        "
-                        onclick="toggleLinkActiveState(this, '{{overview.top_link.short_code}}', {% if overview.top_link.is_active %}false{% else %}true{% endif %})"
-                        title="{%if overview.top_link.is_active%}Mark Archive{%else%}Mark Active{%endif%}"
-                    >
-                        <!-- prettier-ignore -->
-                        {% if overview.top_link.is_active %}
-                        <i class="fa-solid fa-ban"></i>
-                        Archive
-                        <!-- prettier-ignore -->
-                        {% else %}
-                        <i class="fa-solid fa-circle-check"></i>
-                        Active
-                        <!-- prettier-ignore -->
-                        {% endif %}
-                    </div>
-                    <div
-                        class="rb-button-container"
-                        style="
-                            --btn-font-size: 11px;
-                            --btn-border-radius: 6px;
-                            --btn-padding: 5px;
-                            --btn-bg-color: #393939;
-                            --btn-text-color: #cbd5e1;
-                            --btn-hover-border: 1px solid
-                                rgba(245, 158, 11, 0.25);
-                            --btn-hover-bg-color: #393939;
-                            --btn-hover-text-color: #cbd5e1;
-                            --btn-hover-scale: 1.1;
-                            --btn-active-bg-color: #393939;
-                            --btn-active-text-color: #cbd5e1;
-                        "
-                        onclick="confirmDeleteLink(this, '{{overview.top_link.short_code}}')"
-                        title="Delete Link"
-                    >
-                        <i class="fa-solid fa-trash"></i>
-                        Delete
-                    </div>
+
                     <div
                         class="rb-button-container"
                         style="
