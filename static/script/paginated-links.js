@@ -62,17 +62,29 @@ async function loadPaginatedLinks({ username, page, pageSize = 10 }) {
     const data = await apiRequest("/api/links/get/user-links", {
         params: { page: requestedPage, pageSize },
     });
-
-    const pagination = data.pagination || {
+    if (data.errorMessage) {
+        showNotification(
+            data.errorTitle ?? "Error",
+            data.errorMessage,
+            "error",
+            4000,
+        );
+        return;
+    }
+    const pagination = data.response.pagination || {
         page: requestedPage,
         total_pages: 1,
     };
     const actualPage = Math.max(1, Number(pagination.page || requestedPage));
     saveLinksPage(actualPage);
 
+    const linksCountEle = document.getElementById("rb-user-links-count");
+    if (linksCountEle) {
+        linksCountEle.innerHTML = `(${data.response.pagination.totalItems})`;
+    }
     window.renderLinksIntoContainer(
         "rb-links-container",
-        data.links || [],
+        data.response.links || [],
         username,
         { page: actualPage, pageSize },
     );
@@ -196,12 +208,18 @@ async function handleConfirmActiveArchiveLinkState(
         dialogTitleEle.innerHTML = title;
 
         dialogMsgEle.innerHTML = `Are you sure you want to ${toActive ? "Activate" : "Archive"} <b class="text-[#f43f5e]">${shortCode}</b>!<br/>${originalUrl}`;
+
+        function fallback() {
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        }
         dialogConfirmBtnEle.onclick = () =>
             handleActiveArchiveLinkState(
                 btnEle,
                 shortCode,
                 toActive,
-                fallbackMethod,
+                fallbackMethod ?? fallback,
             );
 
         dialogEle.showModal();
@@ -219,11 +237,11 @@ Handles link delete
 direct API
 =====================================
 */
-async function handleDeleteLink(btnEle, shortCode) {
+async function handleDeleteLink(btnEle, shortCode, fallbackMethod = null) {
     try {
         const dialogEle = document.getElementById("confirmDialog");
         dialogEle.close();
-        btnEle.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>';
+        toggleBtnState(btnEle, "disable");
         const data = await apiRequest("/api/links/delete/", {
             method: "POST",
             body: { shortCode: shortCode },
@@ -243,15 +261,15 @@ async function handleDeleteLink(btnEle, shortCode) {
                 "success",
                 4000,
             );
-            setTimeout(() => {
-                window.location.reload();
-            }, 2000);
+            if (fallbackMethod) {
+                fallbackMethod();
+            }
         }
     } catch (error) {
         console.log(error);
         showNotification("Error", error.message, "error", 4000);
     } finally {
-        btnEle.innerHTML = '<i class="fa-solid fa-trash"></i>';
+        toggleBtnState(btnEle, "disable", "fa-solid fa-trash");
     }
 }
 
@@ -261,7 +279,12 @@ Handles link delete
 via confirm popup
 =====================================
 */
-function handleConfirmDeleteLink(btnEle, shortCode, originalUrl = "") {
+function handleConfirmDeleteLink(
+    btnEle,
+    shortCode,
+    originalUrl = "",
+    fallbackMethod = null,
+) {
     try {
         const dialogEle = document.getElementById("confirmDialog");
         const dialogIconEle = document.getElementById("rb-popup-icon");
@@ -274,7 +297,8 @@ function handleConfirmDeleteLink(btnEle, shortCode, originalUrl = "") {
         dialogIconEle.innerHTML = ' <i class="fa-solid fa-trash"></i>';
         dialogTitleEle.innerHTML = "Confirm Delete?";
         dialogMsgEle.innerHTML = `Are you sure you want to delete <b class="text-[#f43f5e]">${shortCode}</b>!<br/>${originalUrl}`;
-        dialogConfirmBtnEle.onclick = () => handleDeleteLink(btnEle, shortCode);
+        dialogConfirmBtnEle.onclick = () =>
+            handleDeleteLink(btnEle, shortCode, fallbackMethod);
 
         dialogEle.showModal();
     } catch (error) {
@@ -289,11 +313,23 @@ Handles link delete
 trigger point
 =====================================
 */
-async function handleDeleteAction(btn) {
+async function handleDeleteAction(btn, fallbackMethod = null) {
     try {
         const shortCode = btn.dataset.shortCode;
         const originalUrl = btn.dataset.originalUrl;
-        handleConfirmDeleteLink(btn, shortCode, originalUrl);
+
+        function fallback() {
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        }
+
+        handleConfirmDeleteLink(
+            btn,
+            shortCode,
+            originalUrl,
+            fallbackMethod ?? fallback,
+        );
     } catch (error) {
         console.log(`[Error in handleDeleteAction] - ${error.message}`);
         showNotification("Error", error.message, "error", 4000);
