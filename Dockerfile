@@ -19,4 +19,4 @@ RUN python manage.py tailwind build
 # Collect static files (safe fallback if SECRET_KEY isn't set during build)
 RUN python manage.py collectstatic --noinput || true
 
-CMD ["gunicorn", "rb_url_shortener.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
+CMD ["gunicorn", "rb_url_trimmer.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3"]
