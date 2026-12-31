@@ -1,0 +1,33 @@
+version: 2.1
+
+jobs:
+    deploy:
+        docker:
+            - image: cimg/base:2026.11
+        steps:
+            - add_ssh_keys:
+                  fingerprints:
+                      - "SHA256:REPLACE_WITH_YOUR_CIRCLECI_KEY_FINGERPRINT"
+            - run:
+                  name: Add VPS to known_hosts
+                  command: |
+                      mkdir -p ~/.ssh
+                      ssh-keyscan -H "$SSH_HOST" >> ~/.ssh/known_hosts
+            - run:
+                  name: Deploy Django + Tailwind via SSH
+                  command: |
+                      ssh "$SSH_USER@$SSH_HOST" '
+                        set -e
+                        cd ~/app
+                        git pull origin main
+                        docker compose up -d --build
+                        docker image prune -f
+                      '
+
+workflows:
+    build-and-deploy:
+        jobs:
+            - deploy:
+                  filters:
+                      branches:
+                          only: main
