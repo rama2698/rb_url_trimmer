@@ -2,6 +2,11 @@
 // Helper Functions
 // =====================================================
 const API_CONFIG = {
+    AUTH: {
+        LOGIN: "/api/login/",
+        REGISTRATION: "/api/register/",
+        LOGOUT: "/api/logout/",
+    },
     LINK: {
         CREATE: "/api/links/create/",
         TOGGLE_ACTIVE_ARCHIVE_STATE: "/api/links/archive-trimmed-url/",
@@ -19,6 +24,32 @@ function getCookie(name) {
     );
     return match ? decodeURIComponent(match[2]) : null;
 }
+
+/*
+ * method to check url is safe
+ */
+function isSafeHttpUrl(rawUrl) {
+    try {
+        const parsed = new URL(rawUrl);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+    } catch (_) {
+        return false;
+    }
+}
+
+function getValuesFromFormEle(formEle) {
+    const formData = new FormData(formEle);
+    const values = Object.fromEntries(formData.entries());
+
+    // Optional: trim string values
+    return Object.fromEntries(
+        Object.entries(values).map(([key, val]) => [
+            key,
+            typeof val === "string" ? val.trim() : val,
+        ]),
+    );
+}
+
 /*
 method to close dialog box
 */
@@ -570,4 +601,80 @@ async function exportUserLinksCsv(btnEle, username = "links") {
     }
 }
 
+// =====================================================
+
+// =====================================================
+// login and registration
+// =====================================================
+const ELEMENT_CONFIGS = {
+    loginPage: {
+        loginViewId: "rb-login-view",
+        loginViewButtonId: "rb-login-view-btn",
+        registerViewId: "rb-register-view",
+        registerViewButtonId: "rb-register-view-btn",
+        authViewBtnActiveClass: "rb-auth-view-btn-active",
+    },
+};
+
+function toggleClass(element, checkClass = "", toAdd = false) {
+    const elementDiv = document.querySelector(element);
+    if (!elementDiv) {
+        console.error(`No element found with name - ${element}`);
+    } else {
+        if (toAdd) {
+            elementDiv.classList.add(checkClass);
+        } else {
+            elementDiv.classList.remove(checkClass);
+        }
+    }
+}
+function toggleLoginView(viewName) {
+    switch (viewName) {
+        case "login":
+            // add hidden in register view
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.registerViewId}`,
+                "hidden",
+                true,
+            );
+            // remove active class from register view button
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.registerViewButtonId}`,
+                ELEMENT_CONFIGS.loginPage.authViewBtnActiveClass,
+            );
+            // remove hidden from login view
+            toggleClass(`#${ELEMENT_CONFIGS.loginPage.loginViewId}`, "hidden");
+            // add active class to login view btn
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.loginViewButtonId}`,
+                ELEMENT_CONFIGS.loginPage.authViewBtnActiveClass,
+                true,
+            );
+            break;
+        case "register":
+            // add hidden to login view
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.loginViewId}`,
+                "hidden",
+                true,
+            );
+            // remove active class from login view btn
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.loginViewButtonId}`,
+                ELEMENT_CONFIGS.loginPage.authViewBtnActiveClass,
+            );
+            // remove hidden class for register view
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.registerViewId}`,
+                "hidden",
+            );
+            // add active class to register view btn
+            toggleClass(
+                `#${ELEMENT_CONFIGS.loginPage.registerViewButtonId}`,
+                ELEMENT_CONFIGS.loginPage.authViewBtnActiveClass,
+                true,
+            );
+            break;
+    }
+}
 // =====================================================
