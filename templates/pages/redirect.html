@@ -46,7 +46,7 @@
                 const response = await fetch(
                     `/api/links/${encodeURIComponent(shortCode)}/resolve/`,
                     {
-                        method: "POST",
+                        method: "GET",
                         credentials: "same-origin",
                         headers: {
                             "X-CSRFToken": getCookie("csrftoken"),
@@ -55,7 +55,7 @@
                 );
 
                 const data = await response.json().catch(() => ({}));
-
+                console.log(data);
                 if (!response.ok || !data.original_url) {
                     const msg = data.error || "Unable to redirect this link.";
                     if (statusEl) statusEl.textContent = msg;

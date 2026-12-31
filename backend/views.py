@@ -601,7 +601,7 @@ def resolve_and_track_click(request, short_code: str):
                 status=410
             )
 
-        if not utils._is_safe_redirect_url(link.original_url):
+        if not utils.is_safe_redirect_url(link.original_url):
             return JsonResponse(
                 {
                     "errorCode": 400,

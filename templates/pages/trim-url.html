@@ -82,7 +82,7 @@
                     id="rb-trim-url-btn-group"
                     class="hidden flex items-center gap-4"
                 >
-                    <div
+                    <button
                         class="rb-button-container flex"
                         style="
                             --btn-font-size: 10px;
@@ -98,12 +98,12 @@
                             --btn-active-text-color: #fff;
                         "
                         title="Copy short url"
-                        onclick="handleUserRegistration()"
+                        onclick="copyToClipboard()"
                     >
                         <i class="fa-solid fa-copy"></i>
                         Copy
-                    </div>
-                    <div
+                    </button>
+                    <button
                         class="rb-button-container flex"
                         style="
                             --btn-font-size: 10px;
@@ -123,8 +123,8 @@
                     >
                         <i class="fa-solid fa-qrcode"></i>
                         Generate QR
-                    </div>
-                    <div
+                    </button>
+                    <button
                         class="rb-button-container flex"
                         style="
                             --btn-font-size: 10px;
@@ -144,7 +144,7 @@
                     >
                         <i class="fa-solid fa-up-right-from-square"></i>
                         View
-                    </div>
+                    </button>
                 </div>
             </div>
         </div>
