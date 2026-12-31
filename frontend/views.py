@@ -51,7 +51,7 @@ def user_dashboard(request, username: str):
             request,
             "pages/dashboard.html",
             {
-                "overview": user_overview_response,
+                "overview": user_overview_response.get("response"),
             },
         )
     except Exception as e:
@@ -74,32 +74,10 @@ def user_links(request, username: str):
                 "custom-error.html",
                 default_response_config.UNAUTHORIZED_PAGE_REQUEST
             )
-        cookie_header = request.META.get("HTTP_COOKIE")
-        links_url = request.build_absolute_uri(reverse("getUserLinks"))
-
-        page = request.GET.get("page", 1)
-        page_size = request.GET.get("pageSize") or request.GET.get("page_size") or 10
-
-        user_links_response = utils.fetch_json_url(
-            links_url,
-            cookie_header=cookie_header,
-            params={"page": page, "pageSize": page_size},
-        )
-        if "errorMessage" in user_links_response:
-            return render(
-                request,
-                "custom-error.html",
-                {
-                    "errorCode": user_links_response.get("errorCode"),
-                    "errorTitle": user_links_response.get("errorTitle"),
-                    "errorMessage": user_links_response.get("errorMessage")
-                }
-            )
-
+        
         return render(
             request,
             "pages/user-links.html",
-            user_links_response,
         )
     except Exception as e:
         print(f"[ERROR get_user_link_details] - {type(e).__name__} : {e.__str__()}")
@@ -142,7 +120,7 @@ def user_link_details(request, username, short_code):
                 }
             )
         
-        return render(request, 'pages/link-details.html', user_link_details)
+        return render(request, 'pages/link-details.html', user_link_details.get("response"))
     except Exception as e:
         print(f"[ERROR get_user_link_details] - {type(e).__name__} : {e.__str__()}")
         return render(request, "custom-error.html", {

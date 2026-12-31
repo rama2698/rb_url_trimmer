@@ -7,26 +7,32 @@
         <div
             id="rb-notification-card"
             role="status"
-            class="rb-notify-success pointer-events-auto w-fit max-w-lg rounded-xl p-[20px] flex items-center gap-3 transition-all duration-200"
+            class="rb-notify-success pointer-events-auto w-fit max-w-lg rounded-xl flex justify-between items-center gap-3 transition-all duration-200"
         >
-            <i
-                id="rb-notification-icon"
-                class="fa-solid fa-circle-check text-base mt-0.5 shrink-0"
-            ></i>
             <div
-                id="rb-notification-body"
-                class="text-sm leading-relaxed space-y-1"
+                id="rb-notification-icon"
+                class="p-4 text-[20px]"
+                style="border-right: 1px solid rgb(255 255 255 / 46%)"
             >
-                successs ,jasnd. ,jasnd kl aklsdn
+                <i class="fa-solid fa-circle-check"></i>
             </div>
-            <button
-                id="rb-notification-close"
-                type="button"
-                aria-label="Dismiss notification"
-                class="ml-2 text-xs opacity-70 hover:opacity-100 cursor-pointer shrink-0"
-            >
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <div class="flex-1 py-4">
+                <div id="rb-notification-title" class="font-bold text-[14px]">
+                    notification title
+                </div>
+                <div id="rb-notification-message" class="text-[12px]">
+                    notification message
+                </div>
+            </div>
+            <div class="p-4">
+                <button
+                    aria-label="Dismiss notification"
+                    class="ml-2 text-xs opacity-70 hover:opacity-100 cursor-pointer shrink-0"
+                    onclick="hideNotification()"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
         </div>
     </div>
 </div>

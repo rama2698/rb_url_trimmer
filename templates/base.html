@@ -48,5 +48,68 @@
 
         <!-- prettier-ignore -->
         {% include 'footer.html' %}
+        <dialog id="confirmDialog" class="">
+            <div class="rb-confirm-dialog-container flex-col">
+                <div class="w-fit bg-[#0f172b] rounded-md rb-border flex gap-2">
+                    <div class="p-4 rb-border-r flex items-center">
+                        <div id="rb-popup-icon" class="text-[26px]"></div>
+                    </div>
+                    <div class="p-4">
+                        <div id="rb-popup-title" class="font-bold text-[18px]">
+                            Confirm Delete
+                        </div>
+                        <div
+                            id="rb-popup-message"
+                            class="text-[12px] text-[#a6a6a7] mt-[5px] break-all"
+                        >
+                            confirm message
+                        </div>
+                        <div class="flex justify-end gap-2 mt-6">
+                            <button
+                                class="rb-button-container"
+                                style="
+                                    --btn-font-size: 11px;
+                                    --btn-border-radius: 6px;
+                                    --btn-padding: 5px 12px;
+                                    --btn-bg-color: #676767;
+                                    --btn-text-color: #cbd5e1;
+                                    --btn-hover-border: 1px solid transparent;
+                                    --btn-hover-bg-color: #676767;
+                                    --btn-hover-text-color: #cbd5e1;
+                                    --btn-hover-scale: 1;
+                                    --btn-active-bg-color: #676767;
+                                    --btn-active-text-color: #cbd5e1;
+                                "
+                                onclick="closeConfirmModal()"
+                            >
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                Cancel
+                            </button>
+                            <button
+                                id="rb-popup-confirm-btn"
+                                class="rb-button-container"
+                                style="
+                                    --btn-font-size: 11px;
+                                    --btn-border-radius: 6px;
+                                    --btn-padding: 5px 12px;
+                                    --btn-bg-color: #43bcff;
+                                    --btn-text-color: #2f2f2f;
+                                    --btn-hover-border: 1px solid transparent;
+                                    --btn-hover-bg-color: #43bcff;
+                                    --btn-hover-text-color: #2f2f2f;
+                                    --btn-hover-scale: 1;
+                                    --btn-active-bg-color: #43bcff;
+                                    --btn-active-text-color: #2f2f2f;
+                                "
+                                type="submit"
+                            >
+                                <i class="fa-solid fa-right-to-bracket"></i>
+                                Confirm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </dialog>
     </body>
 </html>

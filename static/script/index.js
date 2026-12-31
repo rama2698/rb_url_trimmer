@@ -4,7 +4,7 @@
 const API_CONFIG = {
     LINK: {
         CREATE: "/api/links/create/",
-        TOGGLE_ACTIVE_ARCHIVE_STATE: "/api/links/archive-trimmed-url",
+        TOGGLE_ACTIVE_ARCHIVE_STATE: "/api/links/archive-trimmed-url/",
         ALL_USER_LINKS: "/api/links/get/user-links/all/",
     },
 };

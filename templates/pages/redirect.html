@@ -1,0 +1,92 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+
+<!-- prettier-ignore -->
+{% block pageTitle %}URL Trimmer{% endblock pageTitle %}
+
+<!-- prettier-ignore -->
+{% block pageContent %}
+<div class="w-full rb-page-center py-20 px-4">
+    <div
+        class="rb-bg-glass rb-border rounded-xl p-8 max-w-md w-full text-center space-y-3"
+    >
+        <i class="fa-solid fa-spinner fa-spin text-2xl text-rose-400"></i>
+        <p id="rb-redirect-status" class="text-sm text-gray-300">
+            Verifying link and redirecting...
+        </p>
+    </div>
+</div>
+
+{{ short_code|json_script:"rb-short-code" }}
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        function isSafeHttpUrl(rawUrl) {
+            try {
+                const parsed = new URL(rawUrl);
+                return (
+                    parsed.protocol === "http:" || parsed.protocol === "https:"
+                );
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function handleFrontendRedirect(shortCode) {
+            console.log("redirect");
+            const statusEl = document.getElementById("rb-redirect-status");
+
+            if (!shortCode) {
+                if (statusEl) statusEl.textContent = "Invalid short link.";
+                showNotification("Invalid short link.", "error");
+                return;
+            }
+
+            try {
+                const response = await fetch(
+                    `/api/links/${encodeURIComponent(shortCode)}/resolve/`,
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: {
+                            "X-CSRFToken": getCookie("csrftoken"),
+                        },
+                    },
+                );
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok || !data.original_url) {
+                    const msg = data.error || "Unable to redirect this link.";
+                    if (statusEl) statusEl.textContent = msg;
+                    showNotification(msg, "error");
+                    return;
+                }
+
+                if (!isSafeHttpUrl(data.original_url)) {
+                    if (statusEl)
+                        statusEl.textContent =
+                            "Blocked unsafe redirect destination.";
+                    showNotification(
+                        "Blocked unsafe redirect destination.",
+                        "error",
+                    );
+                    return;
+                }
+
+                // replace() avoids adding the intermediate redirect page to browser history
+                window.location.replace(data.original_url);
+            } catch (_) {
+                const msg = "Network error while verifying link.";
+                if (statusEl) statusEl.textContent = msg;
+                showNotification(msg, "error");
+            }
+        }
+
+        const shortCode = JSON.parse(
+            document.getElementById("rb-short-code").textContent,
+        );
+        handleFrontendRedirect(shortCode);
+    });
+</script>
+{% endblock pageContent %}

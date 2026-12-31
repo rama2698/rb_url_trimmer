@@ -1,2 +1,3 @@
-# rb_url_shortener
+# rb_url_trimmer
+
 URL Shortener app in Django

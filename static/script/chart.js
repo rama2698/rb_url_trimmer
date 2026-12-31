@@ -137,21 +137,51 @@
         return { canvas, key: instanceKey };
     }
 
-    function mountChart(targetId, instanceKey, config, options = {}) {
-        const resolved = resolveTarget(targetId, instanceKey, options);
+    function destroyChartOnCanvas(canvas) {
+        if (!canvas || typeof Chart === "undefined") return;
+
+        const existing = Chart.getChart(canvas);
+        if (existing) {
+            existing.destroy();
+        }
+    }
+
+    function mountChart(targetId, defaultKey, configOrFactory, options = {}) {
+        const key =
+            options.instanceKey || options.key || `${defaultKey}:${targetId}`;
+        const resolved = resolveTarget(targetId, key, options);
         if (!resolved) return null;
 
+        if (chartInstances[key]) {
+            chartInstances[key].destroy();
+            delete chartInstances[key];
+        }
+
+        destroyChartOnCanvas(resolved.canvas);
+
+        Object.entries(chartInstances).forEach(([k, inst]) => {
+            if (inst?.canvas === resolved.canvas) {
+                inst.destroy();
+                delete chartInstances[k];
+            }
+        });
+
         const ctx = resolved.canvas.getContext("2d");
+        const config =
+            typeof configOrFactory === "function"
+                ? configOrFactory(ctx, resolved.canvas)
+                : configOrFactory;
+
         const instance = new Chart(ctx, config);
-        chartInstances[resolved.key] = instance;
+        chartInstances[key] = instance;
         return instance;
     }
 
     function normalizeAnalytics(analytics = []) {
         const rows = Array.isArray(analytics) ? analytics : [];
         return {
-            labels: rows.map((d) => String(d.date || "").slice(5) || d.date),
-            counts: rows.map((d) => Number(d.count) || 0),
+            labels: rows.map((d) => String(d.label)),
+            counts: rows.map((d) => Number(d.value) || 0),
             tones: rows.map((d) => d.tone || "muted"),
         };
     }
@@ -160,8 +190,6 @@
      * 1. Daily Bar Chart
      */
     function renderDailyBarChart(targetId, analytics = [], options = {}) {
-        console.log("renderDailyBarChart");
-        console.log(analytics);
         const { labels, counts, tones } = normalizeAnalytics(analytics);
         const colors = tones.map((tone) =>
             tone === "peak"
@@ -221,64 +249,70 @@
      * 2. Smooth Area Trend Chart
      */
     function renderAreaTrendChart(targetId, analytics = [], options = {}) {
-        const resolved = resolveTarget(targetId, "areaTrend", options);
-        if (!resolved) return null;
-
         const { labels, counts } = normalizeAnalytics(analytics);
-        const ctx = resolved.canvas.getContext("2d");
-        const height =
-            options.gradientHeight || resolved.canvas.clientHeight || 180;
+        const key =
+            options.instanceKey || options.key || `areaTrend:${targetId}`;
 
-        const instance = new Chart(ctx, {
-            type: "line",
-            data: {
-                labels,
-                datasets: [
-                    {
-                        label: options.label || "Click Trend",
-                        data: counts,
-                        borderColor: options.borderColor || "#f43f5e",
-                        borderWidth: 2.5,
-                        tension: 0.4,
-                        fill: true,
-                        backgroundColor: createAreaGradient(ctx, height),
-                        pointRadius: 0,
-                        pointHoverRadius: 5,
-                        pointHoverBackgroundColor: "#f43f5e",
-                        pointHoverBorderColor: "#fff",
-                        pointHoverBorderWidth: 1.5,
+        return mountChart(
+            targetId,
+            "areaTrend",
+            (ctx, canvas) => {
+                const height =
+                    options.gradientHeight || canvas.clientHeight || 180;
+
+                return {
+                    type: "line",
+                    data: {
+                        labels,
+                        datasets: [
+                            {
+                                label: options.label || "Click Trend",
+                                data: counts,
+                                borderColor: options.borderColor || "#f43f5e",
+                                borderWidth: 2.5,
+                                tension: 0.4,
+                                fill: true,
+                                backgroundColor: createAreaGradient(
+                                    ctx,
+                                    height,
+                                ),
+                                pointRadius: 0,
+                                pointHoverRadius: 5,
+                                pointHoverBackgroundColor: "#f43f5e",
+                                pointHoverBorderColor: "#fff",
+                                pointHoverBorderWidth: 1.5,
+                            },
+                        ],
                     },
-                ],
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                animation: { duration: 250 },
-                interaction: { mode: "index", intersect: false },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: TOOLTIP_STYLE,
-                },
-                scales: {
-                    x: {
-                        grid: { display: false },
-                        ticks: {
-                            color: "#94a3b8",
-                            maxTicksLimit: 8,
-                            font: { size: 10 },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        animation: { duration: 250 },
+                        interaction: { mode: "index", intersect: false },
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: TOOLTIP_STYLE,
+                        },
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: {
+                                    color: "#94a3b8",
+                                    maxTicksLimit: 8,
+                                    font: { size: 10 },
+                                },
+                            },
+                            y: {
+                                beginAtZero: true,
+                                grid: GRID_STYLE,
+                                ticks: { color: "#94a3b8", font: { size: 10 } },
+                            },
                         },
                     },
-                    y: {
-                        beginAtZero: true,
-                        grid: GRID_STYLE,
-                        ticks: { color: "#94a3b8", font: { size: 10 } },
-                    },
-                },
+                };
             },
-        });
-
-        chartInstances.areaTrend = instance;
-        return instance;
+            { ...options, instanceKey: key },
+        );
     }
 
     /**
@@ -288,8 +322,8 @@
         const limit = options.limit ?? 5;
         const topRows = [...(Array.isArray(links) ? links : [])]
             .map((l) => ({
-                code: `${l.short_url}`,
-                clicks: Number(l.period_clicks ?? 0),
+                code: `${l.short_code}`,
+                clicks: Number(l.period_clicks_count ?? 0),
             }))
             .sort((a, b) => b.clicks - a.clicks)
             .slice(0, limit);
@@ -348,12 +382,13 @@
      */
     function renderLinkStatusChart(
         targetId,
-        { activeCount = 0, archivedCount = 0 } = {},
+        { activeCount = 0, archivedCount = 0, deletedCount = 0 } = {},
         options = {},
     ) {
         const active = Number(activeCount || 0);
         const archived = Number(archivedCount || 0);
-        const total = active + archived;
+        const deleted = Number(deletedCount || 0);
+        const total = active + archived + deleted;
 
         const centerTotalPlugin = {
             id: "donutCenterTotal",
@@ -393,11 +428,11 @@
             {
                 type: "doughnut",
                 data: {
-                    labels: ["Active", "Archived"],
+                    labels: ["Active", "Archived", "Deleted"],
                     datasets: [
                         {
-                            data: [active, archived],
-                            backgroundColor: ["#38bdf8", "#f43f5e"],
+                            data: [active, archived, deleted],
+                            backgroundColor: ["#38bdf8", "#f59e0c", "#f43f5e"],
                             borderWidth: 0,
                             hoverOffset: 4,
                         },
@@ -441,89 +476,108 @@
     window.destroyChart = destroyChart;
 })();
 
-const renderAnalyticsChart = async (days = 7) => {
-    const buttonElements = document.getElementsByClassName(
-        "rb-analytic-filter-item",
-    );
-    if (days === 7) {
-        const isAlreadyActive = buttonElements[0].classList.contains(
-            "rb-analytic-filter-active",
-        );
-        if (isAlreadyActive) return;
-        buttonElements[1].classList.remove("rb-analytic-filter-active");
-        buttonElements[0].classList.add("rb-analytic-filter-active");
-    } else {
-        const isAlreadyActive = buttonElements[1].classList.contains(
-            "rb-analytic-filter-active",
-        );
-        if (isAlreadyActive) return;
-        buttonElements[0].classList.remove("rb-analytic-filter-active");
-        buttonElements[1].classList.add("rb-analytic-filter-active");
-    }
-
-    const data = await apiRequest("/api/users/get/link-impressions", {
-        params: { days: days },
-    });
-    if (data) {
-        const clicksEle = document.getElementById("rb-analytics-link-clicks");
-        if (clicksEle) {
-            clicksEle.innerHTML = `<i class="fa-solid fa-arrow-pointer"></i> ${data.total_clicks}`;
-        }
-        const growthEle = document.getElementById("rb-analytics-link-growth");
-        if (growthEle) {
-            if (data.growth_pct > 0) {
-                growthEle.classList.remove("text-[#2ebd6e]", "text-[#f43f5e]");
-                growthEle.classList.add("text-[#2ebd6e]");
-            } else {
-                growthEle.classList.remove("text-[#2ebd6e]", "text-[#f43f5e]");
-                growthEle.classList.add("text-[#f43f5e]");
+const renderAnalyticsChart = async (btnEle, days = 7) => {
+    try {
+        const apiResponse = await apiRequest("/api/users/analytics", {
+            params: { days: days },
+        });
+        const data = apiResponse.response ?? null;
+        console.log(data);
+        if (data) {
+            const activeBtnEle = document.querySelector(
+                ".rb-analytic-filter-active",
+            );
+            if (activeBtnEle) {
+                activeBtnEle.classList.remove("rb-analytic-filter-active");
             }
-            growthEle.innerHTML =
-                data.growth_pct > 0
-                    ? `<i class="fa-solid fa-arrow-trend-up"></i> ${data.growth_pct}%`
-                    : `<i class="fa-solid fa-arrow-trend-down"></i> ${data.growth_pct}%`;
+            btnEle.classList.add("rb-analytic-filter-active");
+
+            const clicksEle = document.getElementById(
+                "rb-analytics-link-clicks",
+            );
+            if (clicksEle) {
+                clicksEle.innerHTML = `<i class="fa-solid fa-hand-pointer"></i> ${data.total_clicks_count}`;
+            }
+            const growthEle = document.getElementById(
+                "rb-analytics-link-growth",
+            );
+            if (growthEle) {
+                if (data.clicks_growth.growth > 0) {
+                    growthEle.classList.remove(
+                        "text-[#2ebd6e]",
+                        "text-[#f43f5e]",
+                        "text-[#72d6e5]",
+                    );
+                    growthEle.classList.add("text-[#2ebd6e]");
+                } else if (data.clicks_growth.growth < 0) {
+                    growthEle.classList.remove(
+                        "text-[#2ebd6e]",
+                        "text-[#f43f5e]",
+                        "text-[#72d6e5]",
+                    );
+                    growthEle.classList.add("text-[#f43f5e]");
+                } else {
+                    growthEle.classList.remove(
+                        "text-[#2ebd6e]",
+                        "text-[#f43f5e]",
+                        "text-[#72d6e5]",
+                    );
+                    growthEle.classList.add("text-[#72d6e5]");
+                }
+                growthEle.innerHTML =
+                    data.clicks_growth.growth > 0
+                        ? `<i class="fa-solid fa-arrow-trend-up"></i> ${data.clicks_growth.growth}%`
+                        : data.clicks_growth.growth < 0
+                          ? `<i class="fa-solid fa-arrow-trend-down"></i> ${data.clicks_growth.growth}%`
+                          : `${data.clicks_growth.growth}`;
+            }
+
+            window.renderDailyBarChart(
+                "rb-profile-analytics-chart-daily-bar",
+                data.impressions,
+                {
+                    instanceKey: "rb-profile-analytics-bar-graph",
+                    header: `Daily Clicks`,
+                    info: "",
+                },
+            );
+            window.renderAreaTrendChart(
+                "rb-profile-analytics-chart-area-trend",
+                data.impressions,
+                {
+                    instanceKey: "rb-profile-analytics-area-trend",
+                    header: `Click Trends`,
+                    info: "Smoothed daily trend across active redirects.",
+                },
+            );
+
+            window.renderTopLinksChart(
+                "rb-profile-analytics-chart-top-links",
+                data.top_links,
+                {
+                    instanceKey: "rb-profile-analytics-top-links",
+                    header: "Top Links",
+                    info: "Ranked by total clicks in the current window.",
+                    limit: 5,
+                },
+            );
+
+            window.renderLinkStatusChart(
+                "rb-profile-analytics-chart-link-status",
+                {
+                    activeCount: data.created_links_count,
+                    archivedCount: data.archived_links_count,
+                    deletedCount: data.deleted_links_count,
+                },
+                {
+                    instanceKey: "rb-profile-analytics-link-status",
+                    header: "Link Status",
+                    info: "Active vs archived vs deleted",
+                },
+            );
         }
-
-        window.renderDailyBarChart(
-            "rb-profile-analytics-chart-daily-bar",
-            data.analytics,
-            {
-                instanceKey: "rb-profile-analytics-bar-graph",
-                header: "Click Trends (Last 30 Days)",
-                info: "",
-            },
-        );
-        window.renderAreaTrendChart(
-            "rb-profile-analytics-chart-area-trend",
-            data.analytics,
-            {
-                header: "Click Velocity",
-                info: "Smoothed daily trend across active redirects.",
-            },
-        );
-
-        window.renderTopLinksChart(
-            "rb-profile-analytics-chart-top-links",
-            data.top_links,
-            {
-                instanceKey: "rb-profile-analytics-top-links",
-                header: "Top Links",
-                info: "Ranked by total clicks in the current window.",
-                limit: 5,
-            },
-        );
-
-        window.renderLinkStatusChart(
-            "rb-profile-analytics-chart-link-status",
-            {
-                activeCount: data.links_created,
-                archivedCount: data.links_archived,
-            },
-            {
-                instanceKey: "rb-profile-analytics-link-status",
-                header: "Link Status",
-                info: "Active vs. archived URLs in your account.",
-            },
-        );
+    } catch (e) {
+        console.log(`Error fetching analytics data - ${e}`);
+        showNotification(e.message, "error", 3000);
     }
 };

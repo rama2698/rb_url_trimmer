@@ -6,8 +6,8 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.paginator import EmptyPage, Paginator
 from django.db import IntegrityError
-from django.db.models import Count, F, IntegerField, Q, Sum
-from django.db.models.functions import Coalesce
+from django.db.models import Case, CharField, Count, F, Func, IntegerField, Q, Sum, Value, When
+from django.db.models.functions import Coalesce, Concat, Trunc
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
@@ -248,6 +248,56 @@ def get_user_links(request):
             "errorTitle": "Internal Server Error",
             "errorMessage": e.__str__()
         }, status=500)
+
+
+@require_GET
+def get_all_user_links(request):
+    try:
+        if not request.user.is_authenticated:
+            return JsonResponse(
+                default_response_config.UNAUTHORIZED_PAGE_REQUEST,
+                status=403
+            )
+
+        base_url = f"{request.scheme}://{request.get_host()}/ut/"
+        tz = timezone.get_current_timezone()
+        rows = list(
+            TrimmedUrl.objects.filter(user=request.user, is_deleted=False)
+            .annotate(
+                short_url=Concat(Value(base_url), "short_code"),
+                state=Case(
+                    When(is_active=True, is_deleted=False, then=Value("active")),
+                    When(is_active=False, is_deleted=False, then=Value("archive")),
+                    default=Value("deleted"),
+                    output_field=CharField(),
+                ),
+            )
+            .order_by("-created_at", "-id")
+            .values(
+                "short_code",
+                "short_url",
+                "original_url",
+                "state",
+                "clicks",
+                "created_at",
+            )
+        )
+
+        return JsonResponse({
+            "successTitle": "User Links",
+            "successMessage": "User links fetched successfully",
+            "response": {
+                "links": rows
+            }
+        })
+        
+    except Exception as e:
+            print(f"[API ERROR]- /get-all-user-links - {type(e).__name__} : {e.__str__()}")
+            return JsonResponse({
+                "errorCode": 500,
+                "errorTitle": "Internal Server Error",
+                "errorMessage": e.__str__()
+            }, status=500)
 
 # ====================================
 # get link details api view

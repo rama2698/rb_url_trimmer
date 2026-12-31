@@ -1,0 +1,294 @@
+body {
+    font-family: "JetBrains Mono", monospace;
+    margin: 0;
+    width: 100%;
+    overflow-x: hidden;
+}
+a {
+    text-decoration: none;
+}
+* {
+    scroll-behavior: smooth;
+    box-sizing: border-box;
+}
+.rb-page-content {
+    min-height: 89vh;
+    /* align-items: center;
+    display: flex;
+    justify-content: center; */
+    padding-top: 120px;
+    padding-bottom: 20px;
+    /* padding: 120px 20px 20px 20px; */
+}
+.rb-page-max-w {
+    max-width: 1200px;
+    width: 100%;
+    padding: 0px 10px;
+}
+.rb-page-center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+.rb-brand-text {
+    background: linear-gradient(to right, #ef4444, #f43f5e, #f59e0b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.rb-bg-glass {
+    background: rgba(21, 24, 33, 0.7);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+}
+.rb-border-t {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-border-b {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-border-r {
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-border-l {
+    border-left: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-border {
+    border: 1px solid rgba(255, 255, 255, 0.07);
+}
+.rb-form-required {
+    color: #f43f5e;
+}
+.rb-link {
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-family: "JetBrains Mono", monospace;
+    letter-spacing: 0.8px;
+    border: 1px solid transparent;
+}
+.rb-link:hover,
+.rb-link.active-nav {
+    color: #ffffff;
+    background-color: #151821;
+    border-color: rgba(245, 158, 11, 0.25);
+}
+
+.rb-link.active-nav {
+    color: #f59e0b !important;
+    background-color: rgba(245, 158, 11, 0.12) !important;
+}
+.rb-text-info {
+    color: #959596;
+    font-weight: 600;
+    font-family: "JetBrains Mono", monospace;
+    letter-spacing: 1px;
+}
+.rb-input-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.rb-input-label {
+    color: #99a1af;
+    font-size: 12px;
+}
+.rb-input-field {
+    width: 100%;
+    font-size: 16px;
+    background-color: #0b0d14;
+    border: 1px solid #1e2939;
+    border-radius: 10px;
+    padding: 10px;
+}
+.rb-toggle-view-container {
+    background: #0b0d14;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #1e2939;
+}
+.rb-auth-view-btn {
+    font-size: 12px;
+    padding: 8px 15px;
+    font-weight: bold;
+}
+.rb-auth-view-btn.rb-auth-view-btn-active {
+    background-color: #f43f5e;
+    border-radius: 10px;
+}
+.rb-button {
+    background-color: #f43f5e;
+    padding: 5px 15px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.rb-button-container {
+    /* display: flex; */
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 1px solid transparent;
+    letter-spacing: 1px;
+    font-size: var(--btn-font-size, 12px);
+    border-radius: var(--btn-border-radius, 6px);
+    padding: var(--btn-padding, 5px 12px);
+    background: var(--btn-bg-color, transparent);
+    color: var(--btn-text-color, #cbd5e1);
+    cursor: pointer;
+}
+
+.rb-button-container:hover {
+    border: var(--btn-hover-border, 1px solid rgba(245, 158, 11, 0.25));
+    background: var(--btn-hover-bg-color, transparent);
+    color: var(--btn-hover-text-color, #cbd5e1);
+    scale: var(--btn-hover-scale, 1);
+}
+.rb-button-container.rb-btn-active {
+    background: var(--btn-active-bg-color, transparent);
+    color: var(--btn-active-text-color, #cbd5e1);
+}
+
+#rb-header-profile:hover > #rb-header-profile-options,
+#rb-header-profile:focus-within > #rb-header-profile-options,
+#rb-header-profile.is-open > #rb-header-profile-options {
+    display: block;
+}
+
+.rb-sparkline-track {
+    height: 28px;
+    display: flex;
+    align-items: flex-end;
+    gap: 5px;
+}
+.rb-sparkline-track-user-links {
+    height: 100px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+.rb-sparkline-bar {
+    width: 5px;
+    min-height: 6px;
+    border-radius: 9999px;
+}
+.rb-sparkline-bar-user-links {
+    width: 30px;
+    min-height: 6px;
+}
+.rb-sparkline-bar--muted {
+    background-color: #4b5563;
+}
+.rb-sparkline-bar--soft {
+    background-color: #fb7185;
+}
+.rb-sparkline-bar--peak {
+    background-color: #f43f5e;
+}
+
+.rb-pill {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    letter-spacing: 1px;
+    padding: var(--pill-padding, 5px 10px);
+    border: var(--pill-border, 1px solid #5454548c);
+    box-shadow: var(
+        --pill-border-shadow,
+        0 0 20px -4px rgb(133 133 133 / 28%),
+        inset 0 0 12px -6px rgb(112 112 112 / 20%)
+    );
+    border-radius: var(--pill-border-radius, 100px);
+    font-size: var(--pill-font-size, 10px);
+    background: var(--pill-bg, transparent);
+    color: var(--pill-text-color, #ffffff8c);
+}
+.rb-pill:hover {
+    scale: var(--pill-hover-scale, 2);
+    color: var(--pill-hover-text-color, #ffffff8c);
+    background: var(--pill-hover-bg, transparent);
+    border: var(--pill-hover-border, 1px solid #5454548c);
+    box-shadow: var(
+        --pill-hover-box-shadow,
+        0 0 20px -4px rgb(133 133 133 / 28%),
+        inset 0 0 12px -6px rgb(112 112 112 / 20%)
+    );
+}
+
+.rb-feature-card {
+    padding: var(--var-card-padding, 10px 20px);
+    color: var(--var-card-color, #2ebd6e);
+    border: var(--var-card-border, 1px solid #2ebd6e);
+    border-radius: var(--var-card-border-radius, 8px);
+    background-color: color-mix(
+        in oklab,
+        var(--var-card-bg-color, #2ebd6e) 10%,
+        transparent
+    );
+    box-shadow:
+        0 4px 8px 0 var(--var-card-shadow-color-1, rgb(46 189 110 / 20%)),
+        0 6px 20px 0 var(--var-card-shadow-color-2, rgb(46 189 110/ 19%));
+}
+
+.rb-analytic-filter-item.rb-analytic-filter-active {
+    background: #f43f5e;
+}
+
+.rb-notify-success {
+    background-color: #2ebd6e;
+    border: 1px solid #2ebd6e;
+    border-radius: 8px;
+    color: #000;
+    box-shadow:
+        0 4px 8px 0 rgb(46 189 110 / 20%),
+        0 6px 20px 0 rgb(46 189 110/ 19%);
+}
+
+.rb-notify-error {
+    background-color: #f43f5e;
+    border: 1px solid #f43f5e;
+    border-radius: 8px;
+    color: #000;
+    box-shadow:
+        0 4px 8px 0 rgb(244 63 94 / 20%),
+        0 6px 20px 0 rgb(244 63 94/ 19%);
+}
+
+.rb-notify-warning {
+    background-color: #ebda54;
+    border: 1px solid #ebda54;
+    border-radius: 8px;
+    color: #000;
+    box-shadow:
+        0 4px 8px 0 rgb(235 218 84 / 20%),
+        0 6px 20px 0 rgb(235 218 84/ 19%);
+}
+.rb-notify-info {
+    background-color: #43bcff;
+    border: 1px solid #43bcff;
+    border-radius: 8px;
+    color: #000;
+    box-shadow:
+        0 4px 8px 0 rgb(67 188 255/ 20%),
+        0 6px 20px 0 rgb(67 188 255/ 19%);
+}
+
+#confirmDialog {
+    min-height: 100vh;
+    min-width: 100%;
+    background: #00000075;
+    color: #fff;
+}
+.rb-confirm-dialog-container {
+    min-height: 100vh;
+    min-width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
