@@ -7,7 +7,7 @@ jobs:
         steps:
             - add_ssh_keys:
                   fingerprints:
-                      - "SHA256:REPLACE_WITH_YOUR_CIRCLECI_KEY_FINGERPRINT"
+                      - "SHA256:+QWSkWARQZx0E7GADV0S63eje5HZ64r+D/1yBVFAXyg"
             - run:
                   name: Add VPS to known_hosts
                   command: |
@@ -16,7 +16,7 @@ jobs:
             - run:
                   name: Deploy Django + Tailwind via SSH
                   command: |
-                      ssh "$SSH_USER@$SSH_HOST" '
+                      ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" '
                         set -e
                         cd ~/app
                         git pull origin main
